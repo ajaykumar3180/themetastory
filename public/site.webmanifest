@@ -1,0 +1,19 @@
+{
+  "name": "The Meta Story — D2C Performance, Studio & Growth Partner",
+  "short_name": "The Meta Story",
+  "description": "India-focused D2C growth partner connecting brand, studio creative, Meta performance, and D2C operations to contribution-margin profit.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FAF8FC",
+  "theme_color": "#E62E7A",
+  "lang": "en-IN",
+  "icons": [
+    {
+      "src": "/images/brand-mark.png",
+      "sizes": "128x128",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
