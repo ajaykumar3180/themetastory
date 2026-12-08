@@ -90,6 +90,7 @@ export const GrowthAIAgent: React.FC<GrowthAIAgentProps> = ({
   const [messages, setMessages] = useState<ChatMessage[]>([]);
 
   const panelRef = useRef<HTMLDivElement>(null);
+  const launcherRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollEndRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<number | null>(null);
@@ -99,6 +100,40 @@ export const GrowthAIAgent: React.FC<GrowthAIAgentProps> = ({
   const reducedMotion = usePrefersReducedMotion();
 
   useEscapeKey(isOpen, () => setIsOpen(false));
+
+  // Step aside whenever the launcher would sit on top of metrics, video controls or tabs.
+  useEffect(() => {
+    const launcher = launcherRef.current;
+    if (isOpen || !launcher) return;
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      const box = launcher.getBoundingClientRect();
+      const button = launcher.lastElementChild as HTMLElement;
+      const zones = Array.from(document.querySelectorAll('[data-keep-clear]'), (el) =>
+        el.getBoundingClientRect()
+      );
+      const covers = (left: number, top: number) =>
+        zones.some((z) => left < z.right && box.right > z.left && top < z.bottom && box.bottom > z.top);
+      // The greeting bubble is wider than the button, so each is judged on its own.
+      launcher.classList.toggle(
+        'is-tucked',
+        covers(box.right - button.offsetWidth, box.bottom - button.offsetHeight)
+      );
+      launcher.classList.toggle('is-quiet', covers(box.left, box.top));
+    };
+    const queue = () => {
+      if (!raf) raf = requestAnimationFrame(check);
+    };
+    queue();
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    return () => {
+      window.removeEventListener('scroll', queue);
+      window.removeEventListener('resize', queue);
+      cancelAnimationFrame(raf);
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     if (nudgeDismissed || isOpen) return;
@@ -168,12 +203,16 @@ export const GrowthAIAgent: React.FC<GrowthAIAgentProps> = ({
 
   useEffect(() => {
     if (!isOpen || !panelRef.current || reducedMotion) return;
+    const isMob = window.innerWidth < 640;
     panelRef.current.animate(
       [
-        { opacity: 0.75, transform: 'translate3d(28px, 0, 0)' },
+        {
+          opacity: 0.72,
+          transform: isMob ? 'translate3d(0, 36px, 0)' : 'translate3d(28px, 0, 0)',
+        },
         { opacity: 1, transform: 'translate3d(0, 0, 0)' },
       ],
-      { duration: 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+      { duration: 240, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
     );
   }, [isOpen, reducedMotion]);
 
@@ -262,14 +301,14 @@ export const GrowthAIAgent: React.FC<GrowthAIAgentProps> = ({
 
   return (
     <>
-      {/* Compact Pink-Shining Bot Face Avatar + 3s Speech Bubble */}
+      {/* Compact Pink-Shining Bot Face Avatar (Cleanly Perched Above Mobile App Dock) */}
       {!isOpen && (
-        <div className="fixed right-3 bottom-3.5 sm:right-6 sm:bottom-6 z-40 flex flex-col items-end gap-1.5">
+        <div ref={launcherRef} className="bot-launcher fixed right-3 sm:right-6 z-40 flex flex-col items-end gap-1.5">
           {showNudge && !nudgeDismissed && (
             <div
               ref={nudgeBubbleRef}
               role="status"
-              className="relative mr-1 sm:mr-2 mb-0.5 flex items-center gap-1.5 rounded-2xl border border-blaze/25 bg-white px-2.5 py-1 sm:px-3 sm:py-1.5 text-[10px] sm:text-[10.5px] font-medium text-ink shadow-[0_12px_28px_-8px_rgba(230,46,122,0.24)]"
+              className="hidden sm:flex relative mr-2 mb-0.5 items-center gap-1.5 rounded-2xl border border-blaze/25 bg-white px-3 py-1.5 text-[10.5px] font-medium text-ink shadow-[0_12px_28px_-8px_rgba(1,30,124,0.24)]"
             >
               <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-blaze animate-pulse" />
 
@@ -312,13 +351,13 @@ export const GrowthAIAgent: React.FC<GrowthAIAgentProps> = ({
               <svg
                 aria-hidden="true"
                 viewBox="0 0 18 14"
-                className="pointer-events-none absolute -bottom-[10px] right-4 h-3 w-4 drop-shadow-[0_2px_2px_rgba(230,46,122,0.12)]"
+                className="pointer-events-none absolute -bottom-[10px] right-4 h-3 w-4 drop-shadow-[0_2px_2px_rgba(1,30,124,0.12)]"
               >
                 <path d="M2 0L14 0L16 12C10 9 5 4 2 0Z" fill="#FFFFFF" />
                 <path
                   d="M2 0C5 4 10 9 16 12L14 0"
                   fill="none"
-                  stroke="rgba(230, 46, 122, 0.25)"
+                  stroke="rgba(1, 30, 124, 0.25)"
                   strokeWidth="1"
                 />
               </svg>
@@ -335,15 +374,15 @@ export const GrowthAIAgent: React.FC<GrowthAIAgentProps> = ({
             aria-label={siteData.aiAgent.openAriaLabel}
             className="group relative flex items-center justify-center focus:outline-none"
           >
-            {/* Outer Pulsing Blaze Pink Shimmer Ring */}
+            {/* Outer Pulsing Cobalt Blue Shimmer Ring */}
             <span
               aria-hidden="true"
-              className="ai-halo-pulse pointer-events-none absolute -inset-1.5 rounded-full bg-[radial-gradient(circle,rgba(230,46,122,0.36)_0%,rgba(255,107,0,0.14)_60%,transparent_75%)] blur-md"
+              className="ai-halo-pulse pointer-events-none absolute -inset-1.5 rounded-full bg-[radial-gradient(circle,rgba(1,30,124,0.36)_0%,rgba(255,107,0,0.14)_60%,transparent_75%)] blur-md"
             />
             {/* Compact Floating Gold-Rimmed Bot Face Cutout */}
             <span
               ref={robotRef}
-              className="relative flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full border border-[#E8B84B]/55 bg-white/95 backdrop-blur-md p-1.5 shadow-[0_0_16px_rgba(232,184,75,0.32),0_10px_22px_-8px_rgba(25,11,40,0.25)] animate-float-subtle transition-transform duration-300 group-hover:scale-105 group-focus-visible:ring-2 group-focus-visible:ring-blaze"
+              className="relative flex h-12 w-12 sm:h-16 sm:w-16 items-center justify-center rounded-full border border-[#E8B84B]/55 bg-white/95 backdrop-blur-md p-1.5 shadow-[0_0_16px_rgba(232,184,75,0.32),0_10px_22px_-8px_rgba(25,11,40,0.25)] animate-float-subtle transition-transform duration-300 group-hover:scale-105 group-focus-visible:ring-2 group-focus-visible:ring-blaze"
             >
               <img
                 src={siteData.aiAgent.mascotUrl}
@@ -359,9 +398,9 @@ export const GrowthAIAgent: React.FC<GrowthAIAgentProps> = ({
         </div>
       )}
 
-      {/* Executive Ambient D2C Copilot Panel */}
+      {/* Executive Ambient D2C Copilot Panel (Layered Bottom-Sheet on Mobile | Side Drawer Desktop) */}
       {isOpen && (
-        <div className="fixed inset-0 z-[65] flex justify-end bg-ink/35 backdrop-blur-sm font-sans">
+        <div className="fixed inset-0 z-[65] flex flex-col sm:flex-row justify-end bg-ink/40 backdrop-blur-sm font-sans">
           <div
             aria-hidden="true"
             onClick={() => setIsOpen(false)}
@@ -373,12 +412,16 @@ export const GrowthAIAgent: React.FC<GrowthAIAgentProps> = ({
             role="dialog"
             aria-modal="true"
             aria-label={siteData.aiAgent.title}
-            className="relative flex h-full w-full max-w-[440px] flex-col border-l border-ink/8 bg-[#FCFBFE] shadow-editorial-lg overflow-hidden"
+            className="mobile-sheet-enter relative mt-auto flex h-[86vh] sm:mt-0 sm:h-full w-full sm:max-w-[440px] flex-col rounded-t-[28px] sm:rounded-none border-t sm:border-t-0 sm:border-l border-ink/8 bg-[#FCFBFE] shadow-editorial-lg overflow-hidden"
           >
+            {/* Mobile Sheet Pull Handle */}
+            <div className="flex justify-center pt-2 pb-1 sm:hidden bg-white">
+              <span className="h-1 w-10 rounded-full bg-ink/15" />
+            </div>
             {/* Subtle Ambient Pastel Aura in Panel Background */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -top-24 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(230,46,122,0.09)_0%,rgba(255,107,0,0.05)_48%,transparent_75%)] blur-2xl"
+              className="pointer-events-none absolute -top-24 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(1,30,124,0.09)_0%,rgba(255,107,0,0.05)_48%,transparent_75%)] blur-2xl"
             />
 
             {/* Executive Studio Copilot Header */}
@@ -447,20 +490,20 @@ export const GrowthAIAgent: React.FC<GrowthAIAgentProps> = ({
                 <div className="mx-auto w-full max-w-[380px] flex flex-col items-center text-center">
                   {/* Animated Bot Face Inside Pink-Shining Luminous Glass Orb */}
                   <div className="relative flex h-24 w-24 sm:h-28 sm:w-28 items-center justify-center">
-                    {/* Soft Breathing Pink-Orange Glow Halo */}
+                    {/* Soft Breathing Blue-Orange Glow Halo */}
                     <div
                       aria-hidden="true"
-                      className="ai-halo-pulse absolute -inset-3 rounded-full bg-[radial-gradient(circle,rgba(230,46,122,0.34)_0%,rgba(244,114,182,0.22)_46%,rgba(255,107,0,0.14)_72%,transparent_100%)] blur-xl"
+                      className="ai-halo-pulse absolute -inset-3 rounded-full bg-[radial-gradient(circle,rgba(1,30,124,0.34)_0%,rgba(20,60,184,0.22)_46%,rgba(255,107,0,0.14)_72%,transparent_100%)] blur-xl"
                     />
-                    {/* Rotating Shining Pink Ring */}
+                    {/* Rotating Shining Cobalt Blue Ring */}
                     <div
                       aria-hidden="true"
-                      className="ai-orb-spin absolute inset-0 rounded-full bg-[conic-gradient(from_0deg,rgba(230,46,122,0.72),rgba(255,107,0,0.45),rgba(244,114,182,0.68),rgba(230,46,122,0.72))] p-[2px]"
+                      className="ai-orb-spin absolute inset-0 rounded-full bg-[conic-gradient(from_0deg,rgba(1,30,124,0.72),rgba(255,107,0,0.45),rgba(20,60,184,0.68),rgba(1,30,124,0.72))] p-[2px]"
                     >
                       <div className="h-full w-full rounded-full bg-white/90 backdrop-blur-md" />
                     </div>
                     {/* Frosted Glass Sphere Containing Gold-Outlined Bot Face */}
-                    <div className="relative z-10 flex h-[82px] w-[82px] sm:h-[94px] sm:w-[94px] items-center justify-center overflow-hidden rounded-full border border-[#E8B84B]/45 bg-gradient-to-b from-white via-[#FFFDF9] to-[#FFF6FA] p-2.5 shadow-[inset_0_2px_10px_rgba(255,255,255,1),0_0_20px_rgba(232,184,75,0.26)]">
+                    <div className="relative z-10 flex h-[82px] w-[82px] sm:h-[94px] sm:w-[94px] items-center justify-center overflow-hidden rounded-full border border-[#E8B84B]/45 bg-gradient-to-b from-white via-[#FFFDF9] to-[#F2F5FC] p-2.5 shadow-[inset_0_2px_10px_rgba(255,255,255,1),0_0_20px_rgba(232,184,75,0.26)]">
                       <img
                         src={siteData.aiAgent.mascotUrl}
                         alt={siteData.aiAgent.mascotAlt}
@@ -474,7 +517,7 @@ export const GrowthAIAgent: React.FC<GrowthAIAgentProps> = ({
                   </div>
 
                   {/* Centered Gradient Greeting & Headline */}
-                  <p className="mt-5 font-sans text-[19px] sm:text-[21px] font-medium tracking-[-0.015em] bg-gradient-to-r from-blaze via-[#9333EA] to-[#FF6B00] bg-clip-text text-transparent">
+                  <p className="mt-5 font-sans text-[19px] sm:text-[21px] font-medium tracking-[-0.015em] bg-gradient-to-r from-blaze via-[#143CB8] to-[#1D4ED8] bg-clip-text text-transparent">
                     Hello, Founder
                   </p>
                   <h3 className="mt-0.5 font-sans text-[22px] sm:text-[24px] font-bold tracking-[-0.025em] text-ink leading-snug">
@@ -484,7 +527,7 @@ export const GrowthAIAgent: React.FC<GrowthAIAgentProps> = ({
                   {/* Elevated Minimal Prompt Composer Box */}
                   <form
                     onSubmit={handleFormSubmit}
-                    className="mt-6 w-full rounded-[22px] border border-ink/10 bg-white p-3.5 text-left shadow-[0_18px_45px_-18px_rgba(230,46,122,0.18),0_6px_20px_-10px_rgba(25,11,40,0.08)] focus-within:border-blaze/40 transition-colors"
+                    className="mt-6 w-full rounded-[22px] border border-ink/10 bg-white p-3.5 text-left shadow-[0_18px_45px_-18px_rgba(1,30,124,0.18),0_6px_20px_-10px_rgba(25,11,40,0.08)] focus-within:border-blaze/40 transition-colors"
                   >
                     <input
                       ref={inputRef}
@@ -516,7 +559,7 @@ export const GrowthAIAgent: React.FC<GrowthAIAgentProps> = ({
                       <button
                         type="submit"
                         aria-label={siteData.aiAgent.sendAriaLabel}
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blaze via-[#A855F7] to-[#FF6B00] text-white shadow-[0_6px_16px_-4px_rgba(230,46,122,0.45)] hover:scale-105 transition-transform"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blaze via-[#143CB8] to-[#1D4ED8] text-white shadow-[0_6px_16px_-4px_rgba(1,30,124,0.45)] hover:scale-105 transition-transform"
                       >
                         <ArrowUp className="h-4 w-4 stroke-[2.5]" />
                       </button>
@@ -662,7 +705,7 @@ export const GrowthAIAgent: React.FC<GrowthAIAgentProps> = ({
                           <button
                             type="button"
                             onClick={() => handleActionClick(msg.action!)}
-                            className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-blaze to-[#FF6B00] px-3.5 py-1.5 text-[11px] font-bold text-white shadow-sm hover:opacity-95 transition-opacity"
+                            className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-blaze to-[#143CB8] px-3.5 py-1.5 text-[11px] font-bold text-white shadow-sm hover:opacity-95 transition-opacity"
                           >
                             <span>{msg.action.label.replace(' →', '')}</span>
                             <ArrowRight className="h-3 w-3" />
@@ -713,7 +756,7 @@ export const GrowthAIAgent: React.FC<GrowthAIAgentProps> = ({
                     <button
                       type="submit"
                       aria-label={siteData.aiAgent.sendAriaLabel}
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blaze via-[#A855F7] to-[#FF6B00] text-white shadow-sm hover:opacity-95 transition-opacity"
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blaze via-[#143CB8] to-[#1D4ED8] text-white shadow-sm hover:opacity-95 transition-opacity"
                     >
                       <ArrowUp className="h-3.5 w-3.5 stroke-[2.5]" />
                     </button>

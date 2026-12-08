@@ -108,7 +108,7 @@ export function App() {
         <div
           ref={progressBarRef}
           style={{ transform: 'scaleX(0)' }}
-          className="h-full w-full origin-left bg-gradient-to-r from-blaze via-[#FF4D94] to-[#FF6B00] will-change-transform"
+          className="h-full w-full origin-left bg-gradient-to-r from-blaze via-[#143CB8] to-[#3B6CE6] will-change-transform"
         />
       </div>
 

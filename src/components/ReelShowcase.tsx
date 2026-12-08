@@ -15,7 +15,10 @@ import {
 import { ReelPortfolioItem, siteData } from '../data/siteData';
 import { useEscapeKey } from '../hooks/useEscapeKey';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
-import { useDirectionalSplit } from '../hooks/useScrollReveal';
+import {
+  useContainerZoomReveal,
+  useDirectionalSplit,
+} from '../hooks/useScrollReveal';
 import {
   flipZoomFromOrigin,
   flipZoomToOrigin,
@@ -65,10 +68,22 @@ export const ReelShowcase: React.FC = () => {
   const reducedMotion = usePrefersReducedMotion();
 
   useDirectionalSplit(sectionRef, reducedMotion, 24);
+  useContainerZoomReveal(sectionRef, reducedMotion);
+
+  // Subtle ambient horizontal center-focus advance when idle (pauses on hover, drag, or open player)
+  useEffect(() => {
+    if (reducedMotion || activeReel || hoveredIdx !== null || isDraggingUI) return;
+    const interval = window.setInterval(() => {
+      if (isPointerDownRef.current) return;
+      velocityRef.current = 0;
+      targetPosRef.current = Math.round(targetPosRef.current) + 1;
+    }, 5200);
+    return () => window.clearInterval(interval);
+  }, [reducedMotion, activeReel, hoveredIdx, isDraggingUI]);
 
   useEffect(() => {
     const checkWidth = () => {
-      const mob = window.innerWidth < 768;
+      const mob = window.innerWidth < 640;
       isMobileRef.current = mob;
       setIsMobile(mob);
     };
@@ -83,7 +98,7 @@ export const ReelShowcase: React.FC = () => {
 
     const applyArcTransforms = (pos: number) => {
       const mob = isMobileRef.current;
-      const maxVisible = mob ? 2.15 : 3.25;
+      const maxVisible = mob ? 1.85 : 3.25;
 
       for (let i = 0; i < total; i++) {
         const el = cardRefs.current[i];
@@ -92,26 +107,31 @@ export const ReelShowcase: React.FC = () => {
         const offset = wrapContinuousOffset(i, pos, total);
         const abs = Math.abs(offset);
 
-        const stepX = mob ? 148 : 198;
-        const spreadBoost = mob ? 2 : 3.5;
+        const stepX = mob ? 168 : 198;
+        const spreadBoost = mob ? 4 : 3.5;
         const translateX = offset * stepX + Math.sign(offset) * abs * abs * spreadBoost;
 
         const scale = mob
-          ? 0.89 + Math.min(abs, 2) * 0.065
+          ? Math.max(0.74, 1 - Math.min(abs, 2) * 0.13)
           : 0.84 + Math.min(abs, 3) * 0.082;
 
-        const rotateY = -offset * (mob ? 16 : 12.2);
+        const rotateY = -offset * (mob ? 11 : 12.2);
 
         let opacity = 1;
         if (abs > maxVisible) {
-          opacity = Math.max(0, 1 - (abs - maxVisible) / 0.55);
-        } else if (mob && abs > 1.35) {
-          opacity = Math.max(0.6, 1 - (abs - 1.35) * 0.4);
+          opacity = Math.max(0, 1 - (abs - maxVisible) / 0.45);
+        } else if (mob && abs > 0.35) {
+          opacity = Math.max(0.72, 1 - (abs - 0.35) * 0.22);
         }
 
+        const zIndex = mob
+          ? Math.round(50 - abs * 10)
+          : Math.round(10 + abs * 10);
+
         el.style.transform = `translate3d(${translateX.toFixed(2)}px, 0, 0) scale(${scale.toFixed(4)}) rotateY(${rotateY.toFixed(2)}deg)`;
-        el.style.zIndex = String(Math.round(10 + abs * 10));
+        el.style.zIndex = String(zIndex);
         el.style.opacity = opacity.toFixed(3);
+        el.style.filter = abs < 0.35 ? 'brightness(1)' : `brightness(${Math.max(0.84, 1 - abs * 0.05).toFixed(2)})`;
         el.style.pointerEvents = opacity > 0.12 ? 'auto' : 'none';
       }
     };
@@ -205,7 +225,7 @@ export const ReelShowcase: React.FC = () => {
     const dxTotal = e.clientX - pointerStartXRef.current;
     movedDistanceRef.current = Math.max(movedDistanceRef.current, Math.abs(dxTotal));
 
-    const pxPerStep = isMobileRef.current ? 150 : 200;
+    const pxPerStep = isMobileRef.current ? 168 : 200;
     const nextPos = pointerStartPosRef.current - dxTotal / pxPerStep;
     currentPosRef.current = nextPos;
     targetPosRef.current = nextPos;
@@ -356,7 +376,7 @@ export const ReelShowcase: React.FC = () => {
           perspectiveOrigin: '50% 50%',
           touchAction: 'pan-y',
         }}
-        className={`relative mx-auto mt-7 sm:mt-9 h-[315px] sm:h-[375px] w-full flex items-center justify-center select-none overflow-hidden ${
+        className={`zoom-stage-container relative mx-auto mt-7 sm:mt-9 h-[330px] sm:h-[375px] w-full flex items-center justify-center select-none overflow-hidden ${
           isDraggingUI ? 'cursor-grabbing' : 'cursor-grab'
         }`}
       >
@@ -399,7 +419,11 @@ export const ReelShowcase: React.FC = () => {
                   }
                 }
               }}
-              className="group absolute left-1/2 -ml-[86px] sm:-ml-[102px] h-[295px] w-[172px] sm:h-[345px] sm:w-[204px] overflow-hidden rounded-[22px] border border-ink/10 bg-ink shadow-[0_20px_44px_-16px_rgba(25,11,40,0.35)] will-change-transform hover:border-blaze/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blaze"
+              className={`group absolute left-1/2 -ml-[86px] sm:-ml-[102px] h-[295px] w-[172px] sm:h-[345px] sm:w-[204px] overflow-hidden rounded-[22px] bg-ink will-change-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-blaze transition-shadow duration-300 ${
+                isCenter
+                  ? 'border-2 border-blaze/70 shadow-[0_24px_52px_-12px_rgba(1,30,124,0.42)]'
+                  : 'border border-ink/10 shadow-[0_20px_44px_-16px_rgba(25,11,40,0.35)] hover:border-blaze/50'
+              }`}
             >
               {/* Clean Thumbnail Image */}
               <img
@@ -464,7 +488,7 @@ export const ReelShowcase: React.FC = () => {
               {/* Minimal Play Trigger on Center Card */}
               {isCenter && (
                 <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/80 bg-white/85 text-blaze shadow-lg backdrop-blur-md transition-transform duration-300 group-hover:scale-110 group-hover:bg-gradient-to-r group-hover:from-blaze group-hover:to-[#FF6B00] group-hover:text-white">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/80 bg-white/85 text-blaze shadow-lg backdrop-blur-md transition-transform duration-300 group-hover:scale-110 group-hover:bg-gradient-to-r group-hover:from-blaze group-hover:to-[#143CB8] group-hover:text-white">
                     <Play className="h-4 w-4 fill-current translate-x-0.5" />
                   </span>
                 </div>
@@ -486,12 +510,12 @@ export const ReelShowcase: React.FC = () => {
 
       {/* Centered Drag Hint + Arrow Bar + Active Caption */}
       <div className="mx-auto mt-5 max-w-xl px-4 flex flex-col items-center gap-3">
-        <div className="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-white p-1.5 shadow-sm">
+        <div className="inline-flex max-w-full items-center gap-1.5 sm:gap-2 rounded-full border border-ink/10 bg-white p-1.5 shadow-sm">
           <button
             type="button"
             onClick={() => rotateToOffsetDelta(-1)}
             aria-label="Previous reel"
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-canvas-soft text-ink hover:bg-blaze hover:text-white transition-colors"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-canvas-soft text-ink hover:bg-blaze hover:text-white transition-colors"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -499,10 +523,10 @@ export const ReelShowcase: React.FC = () => {
           <button
             type="button"
             onClick={(e) => handleOpenReel(activeCenterReel, e.currentTarget.getBoundingClientRect())}
-            className="inline-flex items-center gap-2 px-3 py-1 text-xs font-bold text-ink hover:text-blaze transition-colors"
+            className="inline-flex min-w-0 max-w-[195px] sm:max-w-none items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1 text-xs font-bold text-ink hover:text-blaze transition-colors"
           >
-            <Play className="h-3 w-3 fill-blaze text-blaze" />
-            <span>
+            <Play className="h-3 w-3 shrink-0 fill-blaze text-blaze" />
+            <span className="truncate">
               {activeCenterReel.brand} · {activeCenterReel.title}
             </span>
           </button>
@@ -511,7 +535,7 @@ export const ReelShowcase: React.FC = () => {
             href={activeCenterReel.instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden sm:inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-blaze to-[#FF6B00] px-3 py-1 text-[10px] font-bold text-white hover:opacity-95 transition-opacity"
+            className="hidden sm:inline-flex shrink-0 items-center gap-1 rounded-full bg-gradient-to-r from-blaze to-[#143CB8] px-3 py-1 text-[10px] font-bold text-white hover:opacity-95 transition-opacity"
           >
             <span>Instagram</span>
             <ArrowUpRight className="h-3 w-3" />
@@ -521,7 +545,7 @@ export const ReelShowcase: React.FC = () => {
             type="button"
             onClick={() => rotateToOffsetDelta(1)}
             aria-label="Next reel"
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-canvas-soft text-ink hover:bg-blaze hover:text-white transition-colors"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-canvas-soft text-ink hover:bg-blaze hover:text-white transition-colors"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -538,7 +562,7 @@ export const ReelShowcase: React.FC = () => {
                 aria-label={`Focus reel ${i + 1}: ${r.brand}`}
                 className={`h-1.5 rounded-full transition-all duration-300 ${
                   i === centerIdx
-                    ? 'w-5 bg-gradient-to-r from-blaze to-[#FF6B00]'
+                    ? 'w-5 bg-gradient-to-r from-blaze to-[#143CB8]'
                     : 'w-1.5 bg-ink/20 hover:bg-blaze/50'
                 }`}
               />
@@ -580,7 +604,7 @@ export const ReelShowcase: React.FC = () => {
               {/* Left: Live 9:16 Vertical Native Video Player */}
               <div className="md:col-span-6 flex justify-center">
                 {activeReel.videoUrl ? (
-                  <div className="relative aspect-[9/16] w-full max-w-[270px] overflow-hidden rounded-[24px] border border-ink/12 bg-ink shadow-editorial-lg">
+                  <div className="relative aspect-[9/16] w-full max-w-[225px] sm:max-w-[270px] overflow-hidden rounded-[22px] sm:rounded-[24px] border border-ink/12 bg-ink shadow-editorial-lg">
                     <video
                       ref={modalVideoRef}
                       src={activeReel.videoUrl}
@@ -635,7 +659,7 @@ export const ReelShowcase: React.FC = () => {
                       >
                         <div
                           style={{ width: `${videoProgress}%` }}
-                          className="h-full rounded-full bg-gradient-to-r from-blaze to-[#FF6B00] transition-[width] duration-100"
+                          className="h-full rounded-full bg-gradient-to-r from-blaze to-[#143CB8] transition-[width] duration-100"
                         />
                       </div>
 
@@ -738,7 +762,7 @@ export const ReelShowcase: React.FC = () => {
                   href={activeReel.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-4 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-blaze to-[#FF6B00] px-6 py-3 text-xs font-bold text-white shadow-blaze hover:opacity-95 transition-opacity"
+                  className="mt-4 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-blaze to-[#143CB8] px-6 py-3 text-xs font-bold text-white shadow-blaze hover:opacity-95 transition-opacity"
                 >
                   <span>{activeReel.ctaLabel.replace(' ↗', '')}</span>
                   <ArrowUpRight className="h-4 w-4" />

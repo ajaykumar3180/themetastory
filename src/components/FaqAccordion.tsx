@@ -28,6 +28,14 @@ export const FaqAccordion: React.FC<FaqAccordionProps> = ({ onAskQuestion }) => 
     scale: 0.99,
     duration: 0.34,
   });
+  useScrollReveal(sectionRef, reducedMotion, {
+    selector: '.faq-row-reveal',
+    triggerSelector: '.faq-sheet',
+    y: 10,
+    scale: 0.99,
+    stagger: 0.045,
+    duration: 0.32,
+  });
 
   const toggleItem = (id: string) => {
     setOpenId((prev) => (prev === id ? '' : id));
@@ -51,7 +59,7 @@ export const FaqAccordion: React.FC<FaqAccordionProps> = ({ onAskQuestion }) => 
         {/* Editorial Left-Aligned Header */}
         <div className="text-left">
           <div className="inline-flex items-center gap-2.5">
-            <span className="h-[2px] w-6 bg-[#FF6B00] rounded-full" />
+            <span className="h-[2px] w-6 bg-blaze rounded-full" />
             <span className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-slate-warm">
               FAQ / CLARITY FIRST
             </span>
@@ -61,7 +69,7 @@ export const FaqAccordion: React.FC<FaqAccordionProps> = ({ onAskQuestion }) => 
             Got questions?
             <br />
             We’ve got{' '}
-            <span className="bg-gradient-to-r from-[#FF9F1C] via-[#FF6B00] to-blaze bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-blaze via-[#143CB8] to-[#1D4ED8] bg-clip-text text-transparent">
               answers.
             </span>
           </h2>
@@ -98,7 +106,7 @@ export const FaqAccordion: React.FC<FaqAccordionProps> = ({ onAskQuestion }) => 
                 const numLabel = String(idx + 1).padStart(2, '0');
 
                 return (
-                  <div key={item.id}>
+                  <div key={item.id} className="faq-row-reveal">
                     <h3>
                       <button
                         id={buttonId}
@@ -171,7 +179,7 @@ export const FaqAccordion: React.FC<FaqAccordionProps> = ({ onAskQuestion }) => 
                 />
               </svg>
 
-              <div className="-rotate-[1.2deg] rounded-lg bg-gradient-to-r from-[#FFAA2C] via-[#FF7B1C] to-[#E62E7A] px-5 sm:px-7 py-2.5 sm:py-3 text-white shadow-editorial">
+              <div className="-rotate-[1.2deg] rounded-lg bg-gradient-to-r from-[#00124F] via-[#011E7C] to-[#143CB8] px-5 sm:px-7 py-2.5 sm:py-3 text-white shadow-editorial">
                 <p className="font-sans text-xs sm:text-sm font-extrabold tracking-tight leading-snug">
                   Budgets. Ownership. Timings. Retainers.
                 </p>
@@ -227,7 +235,7 @@ export const FaqAccordion: React.FC<FaqAccordionProps> = ({ onAskQuestion }) => 
             <button
               type="submit"
               aria-label="Ask AI Assistant"
-              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-gradient-to-r from-blaze to-[#FF6B00] px-4 text-xs font-bold text-white shadow-sm hover:opacity-95 transition-opacity shrink-0"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-gradient-to-r from-blaze to-[#143CB8] px-4 text-xs font-bold text-white shadow-sm hover:opacity-95 transition-opacity shrink-0"
             >
               <span>Ask AI</span>
               <Send className="h-3.5 w-3.5" />

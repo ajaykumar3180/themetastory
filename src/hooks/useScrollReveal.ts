@@ -1,4 +1,4 @@
-import { RefObject, useEffect, useLayoutEffect, useRef } from 'react';
+import { RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 interface ScrollRevealOptions {
   selector: string;
@@ -52,8 +52,9 @@ export function useScrollReveal(
         if (!entries.some((e) => e.isIntersecting)) return;
         io.disconnect();
 
+        const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
         elements.forEach((el, idx) => {
-          const fromX =
+          const rawFromX =
             typeof triSplitX === 'number'
               ? idx % 3 === 0
                 ? -Math.max(triSplitX, 34)
@@ -65,6 +66,7 @@ export function useScrollReveal(
                   ? -Math.max(alternateX, 28)
                   : Math.max(alternateX, 28)
                 : x;
+          const fromX = isMobile ? Math.max(-14, Math.min(14, rawFromX)) : rawFromX;
           const fromY =
             typeof triSplitX === 'number' && idx % 3 === 1 ? Math.max(y, 28) : y;
 
@@ -88,7 +90,13 @@ export function useScrollReveal(
           };
         });
       },
-      { threshold: 0.04, rootMargin: '0px 0px -75px 0px' }
+      {
+        threshold: 0.04,
+        rootMargin:
+          typeof window !== 'undefined' && window.innerWidth < 768
+            ? '0px 0px -36px 0px'
+            : '0px 0px -85px 0px',
+      }
     );
 
     io.observe(triggerEl);
@@ -102,7 +110,7 @@ export function useScrollReveal(
   }, [reducedMotion, ...deps]);
 }
 
-/** Crisp opposing directional entrance on `.motion-left` & `.motion-right` headings. */
+/** Crisp opposing directional entrance with mobile-safe horizontal clamping + layered depth. */
 export function useDirectionalSplit(
   scopeRef: RefObject<HTMLElement>,
   reducedMotion: boolean,
@@ -111,6 +119,8 @@ export function useDirectionalSplit(
   useEffect(() => {
     if (reducedMotion || !scopeRef.current) return;
     const scopeEl = scopeRef.current;
+    const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+    const safeOffset = isMobile ? Math.min(offset, 14) : offset;
     const targets = Array.from(
       scopeEl.querySelectorAll<HTMLElement>('.motion-left, .motion-right')
     );
@@ -126,20 +136,30 @@ export function useDirectionalSplit(
           if (!entry.isIntersecting) return;
           const el = entry.target as HTMLElement;
           io.unobserve(el);
-          const fromX = el.classList.contains('motion-left') ? -offset : offset;
+          const fromX = el.classList.contains('motion-left') ? -safeOffset : safeOffset;
           const anim = el.animate(
             [
-              { opacity: 0, transform: `translate3d(${fromX}px, 0, 0) scale(0.98)` },
+              {
+                opacity: 0,
+                transform: `translate3d(${fromX}px, ${isMobile ? 14 : 4}px, 0) scale(0.975)`,
+              },
               { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
             ],
-            { duration: 460, easing: EASE, fill: 'both' }
+            {
+              duration: isMobile ? 420 : 480,
+              easing: EASE,
+              fill: 'both',
+            }
           );
           anim.onfinish = () => {
             el.style.opacity = '';
           };
         });
       },
-      { threshold: 0.04, rootMargin: '0px 0px -65px 0px' }
+      {
+        threshold: 0.04,
+        rootMargin: isMobile ? '0px 0px -36px 0px' : '0px 0px -80px 0px',
+      }
     );
 
     targets.forEach((el) => io.observe(el));
@@ -153,7 +173,7 @@ export function useDirectionalSplit(
   }, [scopeRef, reducedMotion, offset]);
 }
 
-/** Clean portal scale entrance when `.zoom-stage-container` enters viewport (no scroll-scrub lag). */
+/** Layered 3D depth rise + foreground stagger when `.zoom-stage-container` enters viewport. */
 export function useContainerZoomReveal(
   scopeRef: RefObject<HTMLElement>,
   reducedMotion: boolean,
@@ -162,6 +182,7 @@ export function useContainerZoomReveal(
   useEffect(() => {
     if (reducedMotion || !scopeRef.current) return;
     const scopeEl = scopeRef.current;
+    const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
     const containers = Array.from(scopeEl.querySelectorAll<HTMLElement>(selector));
     if (containers.length === 0) return;
 
@@ -173,14 +194,40 @@ export function useContainerZoomReveal(
           io.unobserve(el);
           el.animate(
             [
-              { opacity: 0.35, transform: 'translate3d(0, 24px, 0) scale(0.94)' },
-              { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
+              {
+                opacity: 0.25,
+                transform: `perspective(960px) translate3d(0, ${isMobile ? 22 : 28}px, 0) rotateX(${isMobile ? 3.5 : 2.5}deg) scale(0.95)`,
+              },
+              {
+                opacity: 1,
+                transform: 'perspective(960px) translate3d(0, 0, 0) rotateX(0deg) scale(1)',
+              },
             ],
-            { duration: 480, easing: EASE }
+            { duration: isMobile ? 480 : 520, easing: EASE }
           );
+
+          // Multi-plane foreground layer stagger inside each card/stage
+          el.querySelectorAll<HTMLElement>('.layer-fg').forEach((fg, idx) => {
+            fg.animate(
+              [
+                {
+                  opacity: 0,
+                  transform: `translate3d(0, ${isMobile ? 16 : 20}px, 0) scale(0.93)`,
+                },
+                { opacity: 1, transform: 'translate3d(0, -1px, 0) scale(1.01)' },
+                { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
+              ],
+              {
+                duration: 460,
+                delay: 85 + idx * 55,
+                easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                fill: 'both',
+              }
+            );
+          });
         });
       },
-      { threshold: 0.12, rootMargin: '0px 0px -60px 0px' }
+      { threshold: 0.06, rootMargin: isMobile ? '0px 0px -24px 0px' : '0px 0px -50px 0px' }
     );
 
     containers.forEach((el) => io.observe(el));
@@ -193,7 +240,8 @@ export function useSlidingPillIndicator(
   tablistRef: RefObject<HTMLElement>,
   pillRef: RefObject<HTMLElement>,
   activeKey: string | number,
-  reducedMotion: boolean
+  reducedMotion: boolean,
+  duration = 260
 ): void {
   const mountedRef = useRef(false);
 
@@ -209,7 +257,7 @@ export function useSlidingPillIndicator(
       pillEl.style.transition =
         instant || reducedMotion
           ? 'none'
-          : `transform 260ms ${EASE}, width 260ms ${EASE}, height 260ms ${EASE}`;
+          : `transform ${duration}ms ${EASE}, width ${duration}ms ${EASE}, height ${duration}ms ${EASE}`;
       pillEl.style.width = `${activeBtn.offsetWidth}px`;
       pillEl.style.height = `${activeBtn.offsetHeight}px`;
       pillEl.style.transform = `translate3d(${activeBtn.offsetLeft}px, ${activeBtn.offsetTop}px, 0)`;
@@ -223,5 +271,185 @@ export function useSlidingPillIndicator(
     ro.observe(listEl);
 
     return () => ro.disconnect();
-  }, [tablistRef, pillRef, activeKey, reducedMotion]);
+  }, [tablistRef, pillRef, activeKey, reducedMotion, duration]);
+}
+
+/** Tracks active section reliably even across React.lazy mounted sections. */
+export function useScrollActiveSection(sectionIds: readonly string[]): string {
+  const [activeId, setActiveId] = useState<string>(sectionIds[0] ?? 'top');
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || sectionIds.length === 0) return;
+    let rafId = 0;
+
+    const computeActive = () => {
+      rafId = 0;
+      const focusLine = window.innerHeight * 0.36;
+      const nearBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 60;
+
+      if (nearBottom) {
+        const lastExisting = [...sectionIds]
+          .reverse()
+          .find((id) => Boolean(document.getElementById(id)));
+        if (lastExisting) {
+          setActiveId(lastExisting);
+          return;
+        }
+      }
+
+      let current = sectionIds[0] ?? 'top';
+      // The nearest section above the focus line wins, whatever order the tabs are in.
+      let nearest = -Infinity;
+      for (const id of sectionIds) {
+        const top = document.getElementById(id)?.getBoundingClientRect().top;
+        if (top !== undefined && top <= focusLine && top > nearest) {
+          nearest = top;
+          current = id;
+        }
+      }
+      setActiveId(current);
+    };
+
+    const onScroll = () => {
+      if (!rafId) rafId = requestAnimationFrame(computeActive);
+    };
+
+    computeActive();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+  }, [sectionIds]);
+
+  return activeId;
+}
+
+/** Smoothly counts numeric tokens inside formatted metric strings (e.g. "+18.0%", "₹1,450", "3.45×"). */
+export function useAnimatedMetricText(
+  targetText: string,
+  reducedMotion: boolean,
+  duration = 560,
+  delayMs = 0
+): string {
+  const [display, setDisplay] = useState(targetText);
+  const rafRef = useRef<number>(0);
+  const delayRef = useRef<number>(0);
+
+  useEffect(() => {
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    if (delayRef.current) window.clearTimeout(delayRef.current);
+
+    if (reducedMotion || typeof window === 'undefined') {
+      setDisplay(targetText);
+      return;
+    }
+
+    const match = targetText.match(/^([^\d-]*-?)([\d,]+(?:\.\d+)?)(.*)$/);
+    if (!match) {
+      setDisplay(targetText);
+      return;
+    }
+
+    const [, prefix, numStr, suffix] = match;
+    const targetVal = Number(numStr.replace(/,/g, ''));
+    if (!Number.isFinite(targetVal)) {
+      setDisplay(targetText);
+      return;
+    }
+
+    const decimals = numStr.includes('.') ? numStr.split('.')[1].length : 0;
+    const useCommas = numStr.includes(',');
+
+    const runTween = () => {
+      const startTime = performance.now();
+
+      const step = (now: number) => {
+        const p = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - p, 3);
+        const current = targetVal * eased;
+
+        const fixed =
+          decimals > 0 ? current.toFixed(decimals) : String(Math.round(current));
+
+        let formatted = fixed;
+        if (useCommas) {
+          const [intPart, decPart] = fixed.split('.');
+          const intFormatted = Number(intPart).toLocaleString('en-IN');
+          formatted = decPart !== undefined ? `${intFormatted}.${decPart}` : intFormatted;
+        }
+
+        setDisplay(`${prefix}${formatted}${suffix}`);
+        if (p < 1) {
+          rafRef.current = requestAnimationFrame(step);
+        } else {
+          setDisplay(targetText);
+        }
+      };
+
+      rafRef.current = requestAnimationFrame(step);
+    };
+
+    if (delayMs > 0) {
+      setDisplay(`${prefix}${decimals > 0 ? (0).toFixed(decimals) : '0'}${suffix}`);
+      delayRef.current = window.setTimeout(runTween, delayMs);
+    } else {
+      runTween();
+    }
+
+    return () => {
+      if (delayRef.current) window.clearTimeout(delayRef.current);
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, [targetText, reducedMotion, duration, delayMs]);
+
+  return display;
+}
+
+/** Smoothly animates a reactive numeric value (for interactive sliders & viewport reveal). */
+export function useSmoothNumber(
+  targetValue: number,
+  reducedMotion: boolean,
+  duration = 360
+): number {
+  const [value, setValue] = useState(targetValue);
+  const prevRef = useRef(targetValue);
+  const rafRef = useRef<number>(0);
+
+  useEffect(() => {
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    const fromVal = prevRef.current;
+
+    if (reducedMotion || typeof window === 'undefined' || fromVal === targetValue) {
+      prevRef.current = targetValue;
+      setValue(targetValue);
+      return;
+    }
+
+    const start = performance.now();
+    const step = (now: number) => {
+      const p = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      const next = fromVal + (targetValue - fromVal) * eased;
+      prevRef.current = next;
+      setValue(next);
+      if (p < 1) {
+        rafRef.current = requestAnimationFrame(step);
+      } else {
+        prevRef.current = targetValue;
+        setValue(targetValue);
+      }
+    };
+
+    rafRef.current = requestAnimationFrame(step);
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, [targetValue, reducedMotion, duration]);
+
+  return value;
 }

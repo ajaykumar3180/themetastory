@@ -19,10 +19,10 @@ export default {
           muted: '#7B7287',
         },
         blaze: {
-          DEFAULT: '#E62E7A',
-          hover: '#C81E65',
-          soft: '#FFEBF3',
-          border: 'rgba(230, 46, 122, 0.28)',
+          DEFAULT: '#011E7C',
+          hover: '#001458',
+          soft: '#EBF0FA',
+          border: 'rgba(1, 30, 124, 0.28)',
         },
         limepunch: {
           DEFAULT: '#D4F93E',
@@ -54,7 +54,7 @@ export default {
         editorial: '0 20px 50px -18px rgba(25, 11, 40, 0.14)',
         'editorial-lg': '0 28px 65px -18px rgba(25, 11, 40, 0.22)',
         sticker: '0 14px 32px -10px rgba(25, 11, 40, 0.18)',
-        blaze: '0 14px 32px -8px rgba(255, 77, 148, 0.35)',
+        blaze: '0 4px 0 0 #E5B946, 0 0 0 1px rgba(229, 185, 70, 0.75), inset 0 1px 0 0 rgba(255, 248, 214, 0.32)',
         limepunch: '0 14px 32px -8px rgba(212, 249, 62, 0.45)',
         emerald: '0 14px 32px -10px rgba(5, 150, 105, 0.22)',
         crimson: '0 14px 32px -10px rgba(220, 38, 38, 0.22)',

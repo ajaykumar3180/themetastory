@@ -41,22 +41,11 @@
 
   .perspective-grid-floor {
     background-image:
-      linear-gradient(to right, rgba(255, 77, 148, 0.22) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 77, 148, 0.22) 1px, transparent 1px);
+      linear-gradient(to right, rgba(1, 30, 124, 0.2) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(1, 30, 124, 0.2) 1px, transparent 1px);
     background-size: 56px 56px;
     transform: perspective(650px) rotateX(62deg);
     transform-origin: center top;
-  }
-
-  /* Line reveal clip mask - keeps LCP element visible without opacity: 0 */
-  .hero-line-mask {
-    display: block;
-    overflow: hidden;
-  }
-
-  .hero-line-inner {
-    display: inline-block;
-    will-change: transform, clip-path;
   }
 
   /* Subtle diagonal glass sheen sweep across interactive showcase cards */
@@ -131,110 +120,6 @@
   }
 }
 
-@keyframes hero-eyebrow-drop {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, -30px, 0) scale(0.62);
-  }
-  65% {
-    opacity: 1;
-    transform: translate3d(0, 4px, 0) scale(1.06);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-}
-
-@keyframes hero-headline-slam {
-  0% {
-    transform: perspective(900px) rotateX(46deg) translate3d(0, 112%, 0) skewY(3.5deg);
-    clip-path: inset(0% 0% 95% 0%);
-  }
-  65% {
-    transform: perspective(900px) rotateX(-5deg) translate3d(0, -4%, 0) skewY(-0.5deg);
-    clip-path: inset(0% 0% 0% 0%);
-  }
-  100% {
-    transform: perspective(900px) rotateX(0deg) translate3d(0, 0%, 0) skewY(0deg);
-    clip-path: inset(0% 0% 0% 0%);
-  }
-}
-
-@keyframes hero-sticker-blast-right {
-  0% {
-    opacity: 0;
-    transform: translate3d(-110px, 28px, 0) scale(0.35) rotate(-18deg);
-  }
-  68% {
-    opacity: 1;
-    transform: translate3d(6px, -4px, 0) scale(1.06) rotate(7deg);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1) rotate(5deg);
-  }
-}
-
-@keyframes hero-sticker-blast-left {
-  0% {
-    opacity: 0;
-    transform: translate3d(110px, -24px, 0) scale(0.35) rotate(18deg);
-  }
-  68% {
-    opacity: 1;
-    transform: translate3d(-6px, 4px, 0) scale(1.06) rotate(-7deg);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1) rotate(-5deg);
-  }
-}
-
-@keyframes hero-arrow-draw-wipe {
-  0% {
-    stroke-dashoffset: 140;
-    opacity: 0;
-  }
-  20% {
-    opacity: 1;
-  }
-  100% {
-    stroke-dashoffset: 0;
-    opacity: 1;
-  }
-}
-
-@keyframes hero-split-left-enter {
-  0% {
-    opacity: 0;
-    transform: translate3d(-56px, 22px, 0) scale(0.95);
-  }
-  68% {
-    opacity: 1;
-    transform: translate3d(5px, -2px, 0) scale(1.01);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-}
-
-@keyframes hero-portal-card-slam {
-  0% {
-    opacity: 0;
-    transform: perspective(1100px) translate3d(64px, 28px, 0) rotateY(-15deg) rotateX(7deg) scale(0.84);
-  }
-  68% {
-    opacity: 1;
-    transform: perspective(1100px) translate3d(-4px, -4px, 0) rotateY(2deg) rotateX(-1deg) scale(1.015);
-  }
-  100% {
-    opacity: 1;
-    transform: perspective(1100px) translate3d(0, 0, 0) rotateY(0deg) rotateX(0deg) scale(1);
-  }
-}
-
 .hero-anim-floor {
   animation: hero-floor-surge 880ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -243,43 +128,138 @@
   animation: hero-burst-bloom 950ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.hero-anim-eyebrow {
-  animation: hero-eyebrow-drop 560ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+@keyframes layer-pop-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
 }
 
-.hero-anim-line-0 {
-  animation: hero-headline-slam 680ms cubic-bezier(0.22, 1, 0.36, 1) 70ms both;
+.mobile-layer-badge-1 {
+  animation: layer-pop-up 440ms cubic-bezier(0.22, 1, 0.36, 1) 240ms both,
+    float-subtle 4.8s ease-in-out 0.9s infinite;
 }
 
-.hero-anim-line-1 {
-  animation: hero-headline-slam 680ms cubic-bezier(0.22, 1, 0.36, 1) 165ms both;
+.mobile-layer-badge-2 {
+  animation: layer-pop-up 440ms cubic-bezier(0.22, 1, 0.36, 1) 330ms both,
+    float-subtle 5.2s ease-in-out 1.4s infinite;
 }
 
-.hero-anim-line-2 {
-  animation: hero-headline-slam 680ms cubic-bezier(0.22, 1, 0.36, 1) 260ms both;
+.mobile-sheet-enter {
+  animation: quick-pop-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.hero-anim-sticker-right {
-  animation: hero-sticker-blast-right 720ms cubic-bezier(0.34, 1.45, 0.64, 1) 300ms both,
-    float-subtle 5.5s ease-in-out 1.1s infinite;
+/* Native App-Shell Floating Bottom Glass Dock */
+.app-dock-glass {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(25, 11, 40, 0.11);
+  box-shadow:
+    0 16px 40px -12px rgba(25, 11, 40, 0.22),
+    0 0 0 1px rgba(255, 255, 255, 0.65) inset;
 }
 
-.hero-anim-sticker-left {
-  animation: hero-sticker-blast-left 720ms cubic-bezier(0.34, 1.45, 0.64, 1) 360ms both;
+/* Sits above the home indicator; 12px everywhere else */
+:root {
+  --dock-gap: max(12px, env(safe-area-inset-bottom));
 }
 
-.hero-anim-arrow {
-  stroke-dasharray: 140;
-  stroke-dashoffset: 140;
-  animation: hero-arrow-draw-wipe 640ms cubic-bezier(0.22, 1, 0.36, 1) 410ms both;
+body {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
 }
 
-.hero-anim-split-left {
-  animation: hero-split-left-enter 660ms cubic-bezier(0.22, 1, 0.36, 1) 290ms both;
+.dock {
+  bottom: var(--dock-gap);
 }
 
-.hero-anim-portal-card {
-  animation: hero-portal-card-slam 780ms cubic-bezier(0.22, 1, 0.36, 1) 320ms both;
+.dock-item {
+  transition: color 320ms ease, transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.dock-item:active {
+  transform: scale(0.93);
+  transition-duration: 80ms;
+}
+
+.dock-item[data-tab-active='true'] .dock-icon {
+  animation: dock-icon 620ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes dock-icon {
+  0% { transform: translateY(5px) rotate(-12deg) scale(0.85); }
+  100% { transform: none; }
+}
+
+/* Chat launcher: slides to the screen edge while it would cover [data-keep-clear] content */
+.bot-launcher {
+  bottom: calc(var(--dock-gap) + 62px);
+}
+
+.bot-launcher > * {
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms ease;
+}
+
+.bot-launcher.is-tucked > button:not(:focus-visible) {
+  transform: translateX(calc(100% - 10px));
+}
+
+.bot-launcher.is-quiet > div {
+  visibility: hidden;
+}
+
+@media (min-width: 1024px) {
+  .bot-launcher {
+    bottom: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dock-icon,
+  .dock-item,
+  .bot-launcher > * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Subtle diagonal glass glint shimmer on spotlight surfaces */
+@keyframes mobile-glint-sweep {
+  0%, 72% {
+    transform: translateX(-130%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(135%) skewX(-18deg);
+  }
+}
+
+.mobile-glint-sweep {
+  position: relative;
+  overflow: hidden;
+}
+
+.mobile-glint-sweep::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.32) 50%,
+    transparent 100%
+  );
+  transform: translateX(-130%) skewX(-18deg);
+  animation: mobile-glint-sweep 5.2s cubic-bezier(0.22, 1, 0.36, 1) 1.2s infinite;
+  pointer-events: none;
+  z-index: 15;
 }
 
 /* Marquee GPU compositing & hover pause */
@@ -400,7 +380,8 @@
   }
   .ai-orb-spin,
   .ai-bot-alive,
-  .ai-halo-pulse {
+  .ai-halo-pulse,
+  .mobile-glint-sweep::before {
     animation: none !important;
   }
   ::view-transition-group(*),
@@ -422,18 +403,8 @@
     display: none !important;
   }
 
-  .hero-line-inner,
   .hero-anim-floor,
-  .hero-anim-burst,
-  .hero-anim-eyebrow,
-  .hero-anim-line-0,
-  .hero-anim-line-1,
-  .hero-anim-line-2,
-  .hero-anim-sticker-right,
-  .hero-anim-sticker-left,
-  .hero-anim-arrow,
-  .hero-anim-split-left,
-  .hero-anim-portal-card {
+  .hero-anim-burst {
     animation: none !important;
     transform: none !important;
     clip-path: none !important;

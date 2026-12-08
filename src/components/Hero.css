@@ -1,0 +1,128 @@
+/* Hero opening, 0–3s. Every keyframe only defines its start, so the resting
+   state is always the plain layout (also what reduced-motion visitors see).
+     eyebrow 0.0–0.5 · headline 0.4–1.3 · stats 1.1–1.9 · CTA 1.8–2.4 · trust 2.3–3.0 */
+#top {
+  --lux: cubic-bezier(0.16, 1, 0.3, 1);
+  --glide: cubic-bezier(0.65, 0, 0.2, 1);
+}
+
+.hx-rise { animation: hx-rise var(--t, 600ms) var(--lux) var(--d, 0ms) both; }
+.hx-fade { animation: hx-fade var(--t, 500ms) ease-out var(--d, 0ms) both; }
+
+/* Construction lines: guide the type in, then leave */
+.hx-guide {
+  position: absolute; top: 0; height: 460px; width: 1px;
+  background: rgba(1, 30, 124, 0.14);
+  transform-origin: top;
+  animation: hx-guide 2.4s var(--glide) var(--d) both;
+}
+.hx-guide::after {
+  content: ''; position: absolute; left: -0.5px; top: 0; width: 2px; height: 56px;
+  background: #143cb8;
+  animation: hx-tick 1.9s var(--glide) var(--d) both;
+}
+
+/* Until Roboto arrives, a width-matched stand-in keeps the same line breaks (no layout jump) */
+@font-face {
+  font-family: 'Hero Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold');
+  font-weight: 900;
+  size-adjust: 91%;
+}
+#top .hx-title { font-family: Roboto, 'Hero Fallback', system-ui, sans-serif; }
+
+/* Headline. Words clip vertically only, leaving room for tracking to settle sideways */
+.hx-word { display: inline-block; clip-path: inset(-2% -60% -2% -60%); }
+/* the margin restores the kerning lost by splitting, so line breaks match plain text */
+.hx-letter { display: inline-block; margin-right: -0.0066em; animation: hx-letter 760ms var(--lux) var(--d) both; }
+.hx-ink {
+  display: inline-block;
+  color: transparent;
+  background: linear-gradient(90deg, #011e7c 0 48%, #e5b946 50%, rgba(25, 11, 40, 0.1) 52%, rgba(25, 11, 40, 0) 66%) 0 0 / 300% 100% no-repeat;
+  -webkit-background-clip: text; background-clip: text;
+  /* keeps glyph edges that tight tracking pushes outside the box */
+  padding-right: 0.06em; margin-right: -0.06em;
+  animation:
+    hx-wipe 480ms linear var(--d) both,
+    hx-track 900ms var(--lux) var(--d) both;
+}
+
+/* Statistics card */
+.hx-card { animation: hx-card 800ms var(--lux) 1100ms both; }
+.hx-tilt { transition: transform 500ms var(--lux); }
+.hx-goldline { position: relative; overflow: hidden; }
+.hx-goldline::after {
+  content: ''; position: absolute; inset: 0 auto 0 0; width: 28%;
+  background: linear-gradient(90deg, transparent, #fff, transparent);
+  transform: translateX(-110%);
+  animation: hx-gold 7s var(--glide) 1500ms infinite;
+}
+
+/* Primary CTA: a flat bar of light, magnetic arrow, soft press */
+.hx-cta {
+  position: relative; overflow: hidden;
+  transition: transform 260ms var(--lux), background-color 260ms ease, box-shadow 260ms ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.hx-cta::before {
+  content: ''; position: absolute; top: -20%; bottom: -20%; left: 0; width: 34px;
+  background: rgba(255, 255, 255, 0.2);
+  transform: translateX(-80px) skewX(-20deg);
+  animation: hx-bar 900ms var(--glide) 2300ms;
+  pointer-events: none;
+}
+.hx-cta:active { transform: translateY(2px) scale(0.985); transition-duration: 90ms; }
+.hx-cta-dot { transition: transform 420ms var(--lux); }
+.hx-cta-arrow { transition: transform 420ms var(--lux); }
+.hx-cta:active .hx-cta-arrow { transform: translate(2px, -2px) rotate(8deg); }
+@media (hover: hover) {
+  .hx-cta:hover::before { animation: hx-bar-hover 900ms var(--glide); }
+  .hx-cta:hover .hx-cta-arrow { transform: rotate(45deg); }
+}
+
+.hx-down { display: inline-block; animation: hx-down 2.8s ease-in-out 3.2s infinite; }
+.hx-shield path { stroke-dasharray: 80; animation: hx-shield 800ms var(--glide) 2350ms both; }
+.hx-avatar { animation: hx-avatar 560ms var(--lux) var(--d) both; }
+
+/* Desktop stickers and pipeline card. `translate` leaves their resting tilt alone */
+.hx-sticker {
+  animation:
+    hx-sticker 900ms var(--lux) var(--d) both,
+    hx-float 6s ease-in-out calc(var(--d) + 900ms) infinite;
+}
+.hx-arrow { stroke-dasharray: 140; animation: hx-arrow 800ms var(--glide) 1700ms both; }
+
+@keyframes hx-rise { from { opacity: 0; transform: translate3d(0, 14px, 0); } }
+@keyframes hx-fade { from { opacity: 0; } }
+@keyframes hx-guide {
+  0% { transform: scaleY(0); opacity: 1; }
+  45%, 70% { transform: scaleY(1); opacity: 1; }
+  100% { transform: scaleY(1); opacity: 0; }
+}
+@keyframes hx-tick { from { transform: translateY(-56px); } to { transform: translateY(460px); } }
+@keyframes hx-letter { from { transform: translate3d(var(--x), var(--y), 0); } }
+@keyframes hx-wipe { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@keyframes hx-track { from { transform: translate3d(0.14em, 0, 0); } }
+@keyframes hx-card {
+  from { opacity: 0; transform: perspective(900px) translate3d(0, 26px, 0) rotateX(9deg) scale(0.975); }
+  to { transform: perspective(900px) translate3d(0, 0, 0) rotateX(0deg) scale(1); }
+}
+@keyframes hx-gold { 0% { transform: translateX(-110%); } 18%, 100% { transform: translateX(380%); } }
+/* translateX in container-ish units: 480px clears the widest mobile button */
+@keyframes hx-bar { from { transform: translateX(-80px) skewX(-20deg); } to { transform: translateX(480px) skewX(-20deg); } }
+@keyframes hx-bar-hover { from { transform: translateX(-80px) skewX(-20deg); } to { transform: translateX(480px) skewX(-20deg); } }
+@keyframes hx-down { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(3px); } }
+@keyframes hx-shield { from { stroke-dashoffset: 80; } to { stroke-dashoffset: 0; } }
+@keyframes hx-avatar { from { opacity: 0; transform: translate3d(-10px, 0, 0) scale(0.8); } }
+@keyframes hx-sticker { from { opacity: 0; translate: 0 22px; } to { translate: 0 0; } }
+@keyframes hx-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
+@keyframes hx-arrow { from { stroke-dashoffset: 140; } to { stroke-dashoffset: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  [class*='hx-'], [class*='hx-']::before, [class*='hx-']::after, .hx-shield path {
+    animation: none !important;
+    transition: none !important;
+  }
+  .hx-guide { display: none; }
+}

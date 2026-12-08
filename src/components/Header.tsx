@@ -1,9 +1,28 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowUp, ArrowUpRight, Menu, X } from 'lucide-react';
+import { ArrowUpRight, Calendar, Film, Home, Layers, Menu, Tag, X } from 'lucide-react';
 import { siteData } from '../data/siteData';
 import { WhatsAppLauncher } from './WhatsAppLauncher';
 import { useEscapeKey } from '../hooks/useEscapeKey';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
+import {
+  useScrollActiveSection,
+  useSlidingPillIndicator,
+} from '../hooks/useScrollReveal';
+
+const DOCK_SECTIONS = ['top', 'services', 'studio', 'pricing', 'lead-form'] as const;
+
+const MOBILE_DOCK_ITEMS: Array<{
+  id: (typeof DOCK_SECTIONS)[number];
+  href: string;
+  label: string;
+  Icon: React.FC<{ className?: string }>;
+}> = [
+  { id: 'top', href: '#top', label: 'Home', Icon: Home },
+  { id: 'services', href: '#services', label: 'Sprints', Icon: Layers },
+  { id: 'studio', href: '#studio', label: 'Reels', Icon: Film },
+  { id: 'pricing', href: '#pricing', label: 'Plans', Icon: Tag },
+  { id: 'lead-form', href: '#lead-form', label: 'Book', Icon: Calendar },
+];
 
 interface HeaderProps {
   onBookCall: () => void;
@@ -12,16 +31,27 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({ onBookCall, onNavigate }) => {
   const [scrolled, setScrolled] = useState(false);
-  const [showMobileTopBtn, setShowMobileTopBtn] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [manualDockId, setManualDockId] = useState<string | null>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
+  const dockListRef = useRef<HTMLDivElement>(null);
+  const dockPillRef = useRef<HTMLSpanElement>(null);
+  const lockTimerRef = useRef<number | null>(null);
   const reducedMotion = usePrefersReducedMotion();
+  const scrollActiveSection = useScrollActiveSection(DOCK_SECTIONS);
+  const activeSection = manualDockId ?? scrollActiveSection;
+
+  useSlidingPillIndicator(dockListRef, dockPillRef, activeSection, reducedMotion, 520);
+
+  useEffect(() => {
+    return () => {
+      if (lockTimerRef.current) window.clearTimeout(lockTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     const onScroll = () => {
-      const y = window.scrollY;
-      setScrolled(y > 20);
-      setShowMobileTopBtn(y > 240);
+      setScrolled(window.scrollY > 20);
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -56,9 +86,9 @@ export const Header: React.FC<HeaderProps> = ({ onBookCall, onNavigate }) => {
 
   return (
     <>
-      {/* Full-Width Edge-to-Edge Navbar (Static on Mobile | Solid Full-Width Fixed on Desktop) */}
+      {/* Full-Width Edge-to-Edge Navbar (Compact Sticky Mobile | Solid Full-Width Fixed Desktop) */}
       <header
-        className={`relative lg:fixed lg:inset-x-0 lg:top-0 z-50 w-full border-b border-ink/10 bg-white transition-shadow duration-200 ${
+        className={`sticky top-0 lg:fixed lg:inset-x-0 lg:top-0 z-50 w-full border-b border-ink/10 bg-white/95 backdrop-blur-md transition-shadow duration-200 ${
           scrolled
             ? 'shadow-[0_4px_24px_-8px_rgba(25,11,40,0.12)]'
             : ''
@@ -104,18 +134,18 @@ export const Header: React.FC<HeaderProps> = ({ onBookCall, onNavigate }) => {
             <button
               type="button"
               onClick={onBookCall}
-              className="inline-flex h-9 items-center gap-2 rounded-full bg-gradient-to-r from-blaze to-[#FF6B00] pl-4 pr-1.5 text-xs font-bold tracking-wide text-white shadow-sm hover:opacity-95 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-blaze"
+              className="inline-flex h-9 items-center gap-2 rounded-full bg-gradient-to-r from-blaze to-[#143CB8] pl-4 pr-1.5 text-xs font-bold tracking-wide text-white shadow-blaze hover:opacity-95 active:translate-y-[1px] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
             >
               <span>{siteData.navigation.desktopCta}</span>
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-blaze">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-blaze ring-1 ring-[#D4AF37]/45">
                 <ArrowUpRight className="h-3.5 w-3.5 stroke-[2.5]" />
               </span>
             </button>
           </div>
         </div>
 
-        {/* Mobile Static Top Navbar (clean, non-blocking while scrolling) */}
-        <div className="flex lg:hidden mx-auto max-w-6xl px-4 h-[60px] items-center justify-between">
+        {/* Mobile Compact Sticky Top Navbar (always reachable, zero bottom-left text overlap) */}
+        <div className="flex lg:hidden mx-auto max-w-6xl px-4 h-[56px] items-center justify-between">
           <a
             href="#top"
             onClick={(e) => {
@@ -138,7 +168,7 @@ export const Header: React.FC<HeaderProps> = ({ onBookCall, onNavigate }) => {
             <button
               type="button"
               onClick={onBookCall}
-              className="inline-flex h-9 items-center gap-1 rounded-full bg-gradient-to-r from-blaze to-[#FF6B00] px-3.5 text-[11px] font-bold text-white shadow-sm hover:opacity-95 transition-opacity"
+              className="inline-flex h-9 items-center gap-1 rounded-full bg-gradient-to-r from-blaze to-[#143CB8] px-3.5 text-[11px] font-bold text-white shadow-blaze hover:opacity-95 active:translate-y-[1px] transition-all"
             >
               <span>{siteData.navigation.mobileCta}</span>
               <ArrowUpRight className="h-3.5 w-3.5 stroke-[2.5]" />
@@ -157,22 +187,51 @@ export const Header: React.FC<HeaderProps> = ({ onBookCall, onNavigate }) => {
         </div>
       </header>
 
-      {/* Mobile Floating Back-to-Top Button (Visible only on scroll down so mobile stays uncluttered) */}
-      {showMobileTopBtn && (
-        <button
-          type="button"
-          onClick={() =>
-            window.scrollTo({
-              top: 0,
-              behavior: reducedMotion ? 'auto' : 'smooth',
-            })
-          }
-          aria-label="Back to top"
-          className="fixed left-3.5 bottom-4 z-40 lg:hidden inline-flex h-10 items-center gap-1.5 rounded-full border border-blaze/30 bg-white/95 backdrop-blur-md px-3.5 text-[11px] font-bold text-ink shadow-[0_10px_28px_-6px_rgba(25,11,40,0.24)] hover:border-blaze hover:text-blaze transition-all"
+      {/* Native Mobile App-Shell Floating Bottom Glass Dock with Sliding Cobalt/Sapphire Pill */}
+      {!mobileOpen && (
+        <nav
+          aria-label="Mobile quick dock"
+          className="dock fixed inset-x-3 z-40 lg:hidden mx-auto max-w-[390px]"
         >
-          <ArrowUp className="h-3.5 w-3.5 text-blaze stroke-[2.5]" />
-          <span>Top</span>
-        </button>
+          <div
+            ref={dockListRef}
+            className="app-dock-glass relative grid grid-cols-5 gap-1 rounded-full p-1"
+          >
+            <span
+              ref={dockPillRef}
+              aria-hidden="true"
+              className="pointer-events-none absolute left-0 top-0 z-0 rounded-full bg-gradient-to-r from-blaze to-[#143CB8] shadow-[0_3px_0_0_#E5B946,0_6px_14px_-4px_rgba(1,30,124,0.35)] opacity-0"
+            />
+            {MOBILE_DOCK_ITEMS.map(({ id, href, label, Icon }) => {
+              const active = activeSection === id;
+              return (
+                <a
+                  key={id}
+                  href={href}
+                  data-tab-active={active ? 'true' : 'false'}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setManualDockId(id);
+                    if (lockTimerRef.current) window.clearTimeout(lockTimerRef.current);
+                    lockTimerRef.current = window.setTimeout(() => {
+                      setManualDockId(null);
+                    }, 950);
+                    onNavigate(href);
+                  }}
+                  aria-current={active ? 'page' : undefined}
+                  className={`dock-item relative z-10 flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-full text-[10px] font-bold ${
+                    active
+                      ? 'text-white'
+                      : 'text-slate-warm hover:text-ink'
+                  }`}
+                >
+                  <Icon className="dock-icon h-4 w-4 stroke-[2.2]" />
+                  <span className="leading-none">{label}</span>
+                </a>
+              );
+            })}
+          </div>
+        </nav>
       )}
 
       {/* Mobile Editorial Drawer Menu */}
@@ -228,7 +287,7 @@ export const Header: React.FC<HeaderProps> = ({ onBookCall, onNavigate }) => {
                 setMobileOpen(false);
                 onBookCall();
               }}
-              className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-blaze to-[#FF6B00] py-3.5 text-sm font-bold text-white shadow-blaze"
+              className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-blaze to-[#143CB8] py-3.5 text-sm font-bold text-white shadow-blaze"
             >
               <span>{siteData.navigation.desktopCta}</span>
               <ArrowUpRight className="h-4 w-4 stroke-[2.3]" />

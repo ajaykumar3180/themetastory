@@ -8,7 +8,11 @@ import {
 } from 'lucide-react';
 import { PricingTier, siteData } from '../data/siteData';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
-import { useSlidingPillIndicator } from '../hooks/useScrollReveal';
+import {
+  useDirectionalSplit,
+  useScrollReveal,
+  useSlidingPillIndicator,
+} from '../hooks/useScrollReveal';
 
 interface PricingMatrixProps {
   onSelectPackage: (packageName: string) => void;
@@ -23,12 +27,27 @@ export const PricingMatrix: React.FC<PricingMatrixProps> = ({
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
 
+  const sectionRef = useRef<HTMLElement>(null);
   const tablistRef = useRef<HTMLDivElement>(null);
   const pillRef = useRef<HTMLSpanElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
   const reducedMotion = usePrefersReducedMotion();
 
+  useDirectionalSplit(sectionRef, reducedMotion, 20);
   useSlidingPillIndicator(tablistRef, pillRef, activeFilter, reducedMotion);
+  useScrollReveal(
+    sectionRef,
+    reducedMotion,
+    {
+      selector: '.pricing-card-reveal',
+      triggerSelector: '.pricing-rail',
+      y: 26,
+      scale: 0.96,
+      stagger: 0.08,
+      duration: 0.46,
+    },
+    [activeFilter]
+  );
 
   const plans = siteData.pricing.items;
   const starterPlan = plans.find((p) => p.id === 'brand-starter')!;
@@ -87,6 +106,7 @@ export const PricingMatrix: React.FC<PricingMatrixProps> = ({
   return (
     <section
       id="pricing"
+      ref={sectionRef}
       className="relative py-14 sm:py-18 border-b border-ink/8 bg-[#FAF8FC] font-sans overflow-x-clip"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
@@ -116,7 +136,7 @@ export const PricingMatrix: React.FC<PricingMatrixProps> = ({
               <span
                 ref={pillRef}
                 aria-hidden="true"
-                className="pointer-events-none absolute left-0 top-0 z-0 rounded-full bg-gradient-to-r from-blaze to-[#FF6B00] shadow-sm opacity-0"
+                className="pointer-events-none absolute left-0 top-0 z-0 rounded-full bg-gradient-to-r from-blaze to-[#143CB8] shadow-sm opacity-0"
               />
               {siteData.pricing.filters.map((filter) => {
                 const isActive = activeFilter === filter.id;
@@ -128,7 +148,7 @@ export const PricingMatrix: React.FC<PricingMatrixProps> = ({
                     data-tab-active={isActive ? 'true' : 'false'}
                     aria-selected={isActive}
                     onClick={() => setActiveFilter(filter.id)}
-                    className={`relative z-10 min-h-[38px] whitespace-nowrap shrink-0 rounded-full px-4 py-1.5 font-sans text-xs font-semibold transition-colors duration-200 ${
+                    className={`relative z-10 min-h-[38px] whitespace-nowrap shrink-0 rounded-full px-3 sm:px-4 py-1.5 font-sans text-[11px] sm:text-xs font-semibold transition-colors duration-200 ${
                       isActive
                         ? 'text-white'
                         : 'text-slate-warm hover:text-ink'
@@ -142,12 +162,12 @@ export const PricingMatrix: React.FC<PricingMatrixProps> = ({
           </div>
         </div>
 
-        {/* 3-Visible SaaS Podium Row + Horizontal Scroll for Extra Plans */}
-        <div className="relative mt-9 sm:mt-11">
+        {/* Full-Width Vertical Stack on Mobile (Zero Cropping) | 3-Visible SaaS Carousel on Tablet & Desktop */}
+        <div className="relative mt-7 sm:mt-11">
           <div
             ref={railRef}
             onScroll={updateScrollState}
-            className={`flex items-stretch gap-5 overflow-x-auto snap-x snap-mandatory py-3 -mx-4 px-4 sm:mx-0 sm:px-1 no-scrollbar touch-pan-x touch-pan-y scroll-smooth ${
+            className={`pricing-rail flex flex-col gap-4 sm:flex-row sm:items-stretch sm:gap-5 sm:overflow-x-auto sm:snap-x sm:snap-mandatory py-2 sm:py-3 sm:px-1 no-scrollbar scroll-smooth ${
               visiblePlans.length === 2 ? 'lg:justify-center' : ''
             }`}
           >
@@ -157,25 +177,25 @@ export const PricingMatrix: React.FC<PricingMatrixProps> = ({
               return (
                 <article
                   key={tier.id}
-                  className={`relative shrink-0 snap-center flex flex-col justify-between rounded-[26px] bg-white transition-all duration-200 ${
+                  className={`pricing-card-reveal relative w-full sm:shrink-0 sm:snap-center flex flex-col justify-between rounded-[22px] sm:rounded-[26px] bg-white transition-all duration-300 hover:-translate-y-1.5 active:scale-[0.99] ${
                     visiblePlans.length === 2
-                      ? 'w-[84vw] max-w-[340px] sm:w-[360px]'
-                      : 'w-[84vw] max-w-[330px] sm:w-[calc((100%-20px)/2)] lg:w-[calc((100%-40px)/3)] lg:max-w-none'
+                      ? 'sm:w-[360px]'
+                      : 'sm:w-[calc((100%-20px)/2)] lg:w-[calc((100%-40px)/3)]'
                   } ${
                     isRecommended
-                      ? 'border-2 border-blaze/40 shadow-[0_24px_54px_-16px_rgba(230,46,122,0.22)] lg:-mt-3 lg:mb-0'
-                      : 'border border-ink/10 shadow-[0_12px_36px_-18px_rgba(25,11,40,0.1)] hover:border-blaze/25'
+                      ? 'order-first sm:order-none mobile-glint-sweep border-2 border-blaze/45 shadow-[0_20px_44px_-16px_rgba(1,30,124,0.22)] hover:shadow-[0_26px_56px_-14px_rgba(1,30,124,0.28)] lg:-mt-3 lg:mb-0'
+                      : 'border border-ink/10 shadow-[0_12px_32px_-18px_rgba(25,11,40,0.1)] hover:border-blaze/35 hover:shadow-[0_20px_42px_-16px_rgba(1,30,124,0.16)]'
                   }`}
                 >
                   {/* Top Highlight Banner for Center Recommended Plan */}
                   {isRecommended && (
-                    <div className="flex items-center justify-center gap-1.5 rounded-t-[24px] bg-blaze-soft border-b border-blaze/15 py-2.5 text-[11px] font-bold text-blaze">
+                    <div className="flex items-center justify-center gap-1.5 rounded-t-[20px] sm:rounded-t-[24px] bg-blaze-soft border-b border-blaze/15 py-2 sm:py-2.5 text-[11px] font-bold text-blaze">
                       <Zap className="h-3.5 w-3.5 fill-blaze text-blaze" />
                       <span>Most Popular for Scaling D2C</span>
                     </div>
                   )}
 
-                  <div className="flex flex-1 flex-col p-6 sm:p-7">
+                  <div className="flex flex-1 flex-col p-5 sm:p-7">
                     {/* Plan Name */}
                     <h3 className="font-sans text-lg sm:text-[19px] font-bold tracking-tight text-ink">
                       {tier.name}
@@ -202,7 +222,7 @@ export const PricingMatrix: React.FC<PricingMatrixProps> = ({
                       onClick={() => onSelectPackage(tier.name)}
                       className={`mt-5 flex min-h-[44px] w-full items-center justify-center rounded-full px-5 py-2.5 font-sans text-xs font-bold transition-all ${
                         isRecommended
-                          ? 'bg-gradient-to-r from-blaze to-[#FF6B00] text-white shadow-blaze hover:opacity-95'
+                          ? 'bg-gradient-to-r from-blaze to-[#143CB8] text-white shadow-blaze hover:opacity-95'
                           : 'bg-blaze-soft/85 text-blaze hover:bg-blaze hover:text-white'
                       }`}
                     >
@@ -238,9 +258,9 @@ export const PricingMatrix: React.FC<PricingMatrixProps> = ({
             })}
           </div>
 
-          {/* Horizontal Scroll Cue + Prev/Next Controls for Extra 2 Plans */}
+          {/* Horizontal Scroll Cue + Prev/Next Controls for Extra 2 Plans (Tablet & Desktop Only) */}
           {isScrollableCarousel && (
-            <div className="mt-5 flex items-center justify-between gap-3 px-1">
+            <div className="mt-5 hidden sm:flex items-center justify-between gap-3 px-1">
               <p className="text-[11.5px] font-medium text-slate-muted">
                 {canScrollRight
                   ? 'Showing 3 core plans · Scroll right for Launch Bundle & Full Partner →'

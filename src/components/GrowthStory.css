@@ -1,0 +1,181 @@
+/* Growth story — one motion language: long expo-out arrivals, quiet idle drift. */
+.gs {
+  --p: 0;
+  --mx: 0;
+  --my: 0;
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+  --move: cubic-bezier(0.7, 0, 0.2, 1);
+  touch-action: pan-y pinch-zoom;
+}
+.gs-stage { height: clamp(470px, calc(100svh - 190px), 590px); }
+
+.gs-floor {
+  position: absolute;
+  left: -50%; right: -50%; bottom: -8%; height: 52%;
+  background-image:
+    linear-gradient(rgba(1, 30, 124, 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(1, 30, 124, 0.1) 1px, transparent 1px);
+  background-size: 48px 48px;
+  transform: perspective(500px) rotateX(62deg);
+  mask-image: linear-gradient(transparent, #000 45%, transparent);
+  opacity: 0.25;
+  transition: opacity 1.2s var(--out);
+}
+.gs[data-chapter='2'] .gs-floor, .gs[data-chapter='3'] .gs-floor { opacity: 0.55; }
+
+.gs-board { position: absolute; left: 50%; top: 50%; perspective: 900px; transition: transform 0.35s ease-out; }
+.gs-camera {
+  position: absolute; inset: 0;
+  perspective: 900px;
+  translate: 0 calc(var(--p) * 14px);
+  animation: gs-camera 14s ease-in-out infinite alternate;
+}
+
+.gs-slab {
+  position: absolute; left: 0; top: 0;
+  overflow: hidden;
+  border: 1px solid rgba(1, 30, 124, 0.13);
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.7) 55%, rgba(235, 240, 250, 0.85));
+  box-shadow: inset 0 1px 0 #fff, 0 22px 32px -18px rgba(1, 30, 124, 0.35);
+  transition:
+    transform 0.6s var(--move), width 0.6s var(--move), height 0.6s var(--move),
+    border-radius 0.6s var(--move), opacity 0.4s var(--out);
+}
+.gs-slab.is-winner { animation: gs-winner 0.6s var(--out) 1.9s forwards; }
+
+/* chapter layers cross-dissolve while their slab is morphing */
+.gs-layer {
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  opacity: 0; visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0s linear 0.2s;
+  pointer-events: none;
+}
+.gs-layer.is-on {
+  opacity: 1; visibility: visible;
+  transition: opacity 0.35s var(--out) 0.2s, visibility 0s linear 0.2s;
+}
+
+.gs-core {
+  position: absolute; left: 118px; top: 133px; width: 104px; height: 104px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%; overflow: hidden;
+  background: radial-gradient(circle at 34% 28%, #fff 0%, #e4e9f6 28%, #98a6cc 62%, #35426f 100%);
+  box-shadow: 0 0 50px rgba(61, 108, 230, 0.3), 0 26px 30px -12px rgba(1, 30, 124, 0.45);
+  animation: gs-emerge 0.7s var(--out) both;
+}
+.gs-core-sheen {
+  position: absolute; inset: -20%;
+  background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.85) 50%, transparent 60%);
+  animation: gs-sheen 5s var(--move) 1.2s infinite;
+}
+
+.gs-orb {
+  position: absolute; left: 0; top: 0; width: 40px; height: 40px;
+  transform-origin: 0 0; border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #fff, #c9d6f5 30%, #5f74b5 68%, #1b2a66);
+  box-shadow: 0 10px 20px rgba(1, 30, 124, 0.22);
+  transition: transform 0.8s var(--move);
+}
+
+.gs-phone { position: relative; height: 100%; overflow: hidden; border-radius: inherit; border: 3px solid #cdd6ee; background: #070d28; }
+.gs-notch { position: absolute; top: 5px; left: 50%; width: 34%; height: 9px; translate: -50% 0; border-radius: 9px; background: #070d28; }
+.gs-dim { position: absolute; inset: 0; background: #fff; opacity: 0; animation: gs-dim 0.6s var(--out) 1.9s forwards; }
+.gs-spotlabel {
+  position: absolute; top: 20px; left: 50%; translate: -50% 0; white-space: nowrap;
+  border-radius: 99px; background: #fff; color: #011e7c;
+  padding: 3px 8px; font-size: 8px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase;
+  animation: gs-in 0.45s var(--out) 2.1s both;
+}
+.gs-spot {
+  position: absolute; left: 55px; top: -30px; width: 230px; height: 360px;
+  background: linear-gradient(rgba(229, 185, 70, 0.28), transparent 85%);
+  clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%);
+  animation: gs-fade 0.7s ease 1.8s both;
+}
+
+.gs-runway {
+  position: absolute; top: 280px; width: 88px; height: 90px;
+  background: linear-gradient(rgba(1, 30, 124, 0.12), transparent);
+  clip-path: polygon(12% 0, 88% 0, 100% 100%, 0 100%);
+  animation: gs-fade 0.6s ease var(--d) both;
+}
+
+.gs-sweep {
+  position: absolute; top: 0; bottom: 0; left: 0; width: 45%; z-index: 6; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(61, 108, 230, 0.07), transparent);
+  animation: gs-sweep 0.9s var(--move) 0.1s both;
+}
+
+.gs-metal {
+  background: linear-gradient(100deg, #011e7c 0%, #143cb8 55%, #3b6ce6 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.gs-copy { position: relative; z-index: 3; }
+.gs-line { animation: gs-line 0.55s var(--out) var(--d) both; }
+.gs-in { animation: gs-in 0.45s var(--out) var(--d, 0ms) both; }
+.gs-mask { animation: gs-mask 0.6s var(--out) var(--d, 0ms) both; }
+.gs-draw { stroke-dasharray: 1; animation: gs-draw 0.9s var(--move) var(--d, 0ms) both; }
+.gs-area { animation: gs-fade 0.5s ease 0.4s both; }
+.gs-rise { transform-origin: bottom; animation: gs-rise 0.5s var(--out) var(--d) both; }
+.gs-grow { transform-origin: left; animation: gs-grow 0.7s var(--out) var(--d) both; }
+
+/* ── beats that carry each chapter through its full 3.5s ── */
+.gs-pulse { stroke-dasharray: 0.12 2; stroke-dashoffset: 0.12; opacity: 0; animation: gs-pulse 1.75s var(--move) var(--d) infinite; }
+.gs-wave {
+  position: absolute; left: 118px; top: 133px; width: 104px; height: 104px;
+  border: 1px solid #e5b946; border-radius: 50%; opacity: 0;
+  animation: gs-wave 1.75s var(--out) var(--d) infinite;
+}
+.gs-scan {
+  position: absolute; left: 0; right: 0; top: 0; height: 100%; opacity: 0; pointer-events: none;
+  background: linear-gradient(transparent 82%, rgba(61, 108, 230, 0.45) 99%, #fff);
+  animation: gs-scan 1.1s var(--move) var(--d);
+}
+.gs-cell { height: 6px; flex: 1; border-radius: 2px; background: rgba(1, 30, 124, 0.12); animation: gs-cell 0.35s ease var(--d) forwards; }
+.gs-cursor {
+  position: absolute; top: 30px; bottom: 26px; left: 12px; width: 1px;
+  background: linear-gradient(transparent, #011e7c, transparent);
+  animation: gs-cursor 3.5s ease-in-out 1s infinite both;
+}
+.gs-kept {
+  margin-bottom: 2px; white-space: nowrap; border-radius: 99px; background: #e5b946; color: #1a1200;
+  padding: 1px 5px; font-size: 7px; font-weight: 900; text-transform: uppercase;
+  animation: gs-in 0.45s var(--out) var(--d) both;
+}
+.gs-link { filter: drop-shadow(0 0 4px rgba(229, 185, 70, 0.8)); }
+.gs-node { transform-box: fill-box; transform-origin: center; animation: gs-node 0.5s var(--out) var(--d) both; }
+
+@keyframes gs-pulse { 0% { opacity: 1; stroke-dashoffset: 0.12; } 75% { opacity: 1; stroke-dashoffset: -1; } 76%, 100% { opacity: 0; stroke-dashoffset: -1; } }
+@keyframes gs-wave { 0% { opacity: 0.8; transform: scale(1); } 100% { opacity: 0; transform: scale(2.1); } }
+@keyframes gs-scan { 0% { opacity: 1; transform: translateY(-100%); } 90% { opacity: 1; } 100% { opacity: 0; transform: translateY(0); } }
+@keyframes gs-cell { to { background: rgba(1, 30, 124, 0.45); } }
+@keyframes gs-node { from { opacity: 0; transform: scale(0); } }
+@keyframes gs-cursor { from { transform: translateX(0); opacity: 0; } 15%, 85% { opacity: 0.8; } to { transform: translateX(300px); opacity: 0; } }
+.gs-cell.is-win { animation-name: gs-cell-win; }
+@keyframes gs-cell-win { to { background: #e5b946; box-shadow: 0 0 6px rgba(229, 185, 70, 0.8); } }
+
+.gs-paused, .gs-paused * { animation-play-state: paused !important; }
+/* the copy is readable even while only the top of the stage is on screen */
+.gs-paused .gs-copy * { animation-play-state: running !important; }
+
+@keyframes gs-camera { from { transform: rotateY(-3deg) rotateX(1.5deg); } to { transform: rotateY(3deg) rotateX(-1deg) scale(1.015); } }
+@keyframes gs-emerge { from { opacity: 0; transform: scale(0.55) rotate(-25deg); } }
+@keyframes gs-sheen { 0% { transform: translateX(-100%); } 45%, 100% { transform: translateX(100%); } }
+@keyframes gs-winner { to { scale: 1.06; box-shadow: 0 0 0 1px #e5b946, 0 0 48px rgba(229, 185, 70, 0.4); } }
+@keyframes gs-dim { to { opacity: 0.55; } }
+@keyframes gs-sweep { from { transform: translateX(-120%); } to { transform: translateX(320%); } }
+@keyframes gs-line { from { transform: translateY(105%); } }
+@keyframes gs-in { from { opacity: 0; transform: translateY(10px); } }
+@keyframes gs-mask { from { clip-path: inset(100% 0 0 0); transform: scale(1.12); } to { clip-path: inset(0); } }
+@keyframes gs-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes gs-fade { from { opacity: 0; } }
+@keyframes gs-rise { from { transform: scaleY(0); } }
+@keyframes gs-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .gs *, .gs *::before { animation: none !important; transition: none !important; translate: none; }
+  .gs .gs-spotlabel, .gs .gs-notch { translate: -50% 0; }
+  .gs .gs-pulse, .gs .gs-wave, .gs .gs-scan, .gs .gs-cursor, .gs .gs-sweep { display: none; }
+  .gs .gs-cell.is-win { background: #e5b946; }
+}

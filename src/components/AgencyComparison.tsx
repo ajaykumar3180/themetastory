@@ -15,7 +15,15 @@ export const AgencyComparison: React.FC = () => {
   useScrollReveal(sectionRef, reducedMotion, {
     selector: '.comparison-card-reveal',
     y: 16,
-    duration: 0.3,
+    duration: 0.34,
+  });
+  useScrollReveal(sectionRef, reducedMotion, {
+    selector: '.comparison-row-reveal',
+    triggerSelector: '.comparison-card-reveal',
+    y: 16,
+    scale: 0.98,
+    stagger: 0.055,
+    duration: 0.38,
   });
 
   const rows = siteData.comparison.rows;
@@ -56,7 +64,7 @@ export const AgencyComparison: React.FC = () => {
                 <h2 className="font-sans text-[2.25rem] sm:text-5xl lg:text-[3.25rem] font-black tracking-[-0.035em] text-ink leading-none uppercase">
                   WHY F
                   <span className="inline-flex h-8 w-8 sm:h-11 sm:w-11 mx-0.5 align-middle items-center justify-center rounded-full border-[3.5px] sm:border-[4.5px] border-ink bg-white">
-                    <span className="h-3.5 w-3.5 sm:h-5 sm:w-5 rounded-full bg-gradient-to-tr from-blaze to-[#FF6B00] ring-2 ring-ink" />
+                    <span className="h-3.5 w-3.5 sm:h-5 sm:w-5 rounded-full bg-gradient-to-tr from-blaze to-[#143CB8] ring-2 ring-ink" />
                   </span>
                   UNDERS SWITCH?
                 </h2>
@@ -73,7 +81,7 @@ export const AgencyComparison: React.FC = () => {
               </p>
 
               {/* Center Featured Bridge Pill */}
-              <div className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blaze to-[#FF6B00] px-5 py-2 text-xs sm:text-[13px] font-black uppercase tracking-wider text-white shadow-blaze">
+              <div className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blaze to-[#143CB8] px-5 py-2 text-xs sm:text-[13px] font-black uppercase tracking-wider text-white shadow-blaze">
                 <span>Built For Real CM2 Profit</span>
               </div>
             </div>
@@ -87,14 +95,14 @@ export const AgencyComparison: React.FC = () => {
                 <h3 className="font-sans text-xl font-black tracking-tight text-ink uppercase">
                   {siteData.comparison.columns.theMetaStory}
                 </h3>
-                <span className="mt-1 h-1 w-14 rounded-full bg-gradient-to-r from-blaze to-[#FF6B00]" />
+                <span className="mt-1 h-1 w-14 rounded-full bg-gradient-to-r from-blaze to-[#143CB8]" />
               </div>
 
               <ul className="space-y-4">
                 {rows.map((row) => (
                   <li
                     key={row.id}
-                    className="flex items-start justify-end gap-3"
+                    className="comparison-row-reveal flex items-start justify-end gap-3"
                   >
                     <div>
                       <p className="text-[13px] font-bold text-ink leading-snug">
@@ -116,7 +124,7 @@ export const AgencyComparison: React.FC = () => {
             <div className="lg:col-span-4 relative flex flex-col items-center justify-end">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute bottom-6 h-60 w-60 rounded-full bg-[radial-gradient(circle,rgba(230,46,122,0.16)_0%,rgba(255,107,0,0.08)_55%,transparent_75%)] blur-xl"
+                className="pointer-events-none absolute bottom-6 h-60 w-60 rounded-full bg-[radial-gradient(circle,rgba(1,30,124,0.16)_0%,rgba(255,107,0,0.08)_55%,transparent_75%)] blur-xl"
               />
               <img
                 src="/images/hero-founder-cutout.png"
@@ -140,7 +148,7 @@ export const AgencyComparison: React.FC = () => {
                 {rows.map((row) => (
                   <li
                     key={row.id}
-                    className="flex items-start justify-start gap-3"
+                    className="comparison-row-reveal flex items-start justify-start gap-3"
                   >
                     <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-crimson-soft text-crimson border border-crimson/20">
                       <XCircle className="h-3.5 w-3.5 stroke-[2.5]" />
@@ -179,7 +187,7 @@ export const AgencyComparison: React.FC = () => {
                 </h3>
                 <ul className="mt-3.5 space-y-3">
                   {rows.map((row) => (
-                    <li key={row.id} className="flex items-start gap-2.5">
+                    <li key={row.id} className="comparison-row-reveal flex items-start gap-2.5">
                       <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-blaze" />
                       <div>
                         <p className="text-xs font-bold text-ink">{row.criterion}</p>
@@ -197,7 +205,7 @@ export const AgencyComparison: React.FC = () => {
                 </h3>
                 <ul className="mt-3.5 space-y-3">
                   {rows.map((row) => (
-                    <li key={row.id} className="flex items-start gap-2.5">
+                    <li key={row.id} className="comparison-row-reveal flex items-start gap-2.5">
                       <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-crimson" />
                       <div>
                         <p className="text-xs font-bold text-ink/85">{row.typicalAgency}</p>
@@ -222,7 +230,7 @@ export const AgencyComparison: React.FC = () => {
 
             <a
               href="#lead-form"
-              className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-blaze to-[#FF6B00] px-5 py-2 font-sans text-xs font-bold text-white shadow-blaze hover:opacity-95 transition-opacity"
+              className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-blaze to-[#143CB8] px-5 py-2 font-sans text-xs font-bold text-white shadow-blaze hover:opacity-95 transition-opacity"
             >
               <span>Connect Now</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
