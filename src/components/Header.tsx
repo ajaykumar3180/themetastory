@@ -134,7 +134,7 @@ export const Header: React.FC<HeaderProps> = ({ onBookCall, onNavigate }) => {
             <button
               type="button"
               onClick={onBookCall}
-              className="inline-flex h-9 items-center gap-2 rounded-full bg-gradient-to-r from-blaze to-[#143CB8] pl-4 pr-1.5 text-xs font-bold tracking-wide text-white shadow-blaze hover:opacity-95 active:translate-y-[1px] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
+              className="inline-flex h-9 items-center gap-2 rounded-full bg-gradient-to-r from-blaze to-[#0077ED] pl-4 pr-1.5 text-xs font-bold tracking-wide text-white shadow-blaze hover:opacity-95 active:translate-y-[1px] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
             >
               <span>{siteData.navigation.desktopCta}</span>
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-blaze ring-1 ring-[#D4AF37]/45">
@@ -168,7 +168,7 @@ export const Header: React.FC<HeaderProps> = ({ onBookCall, onNavigate }) => {
             <button
               type="button"
               onClick={onBookCall}
-              className="inline-flex h-9 items-center gap-1 rounded-full bg-gradient-to-r from-blaze to-[#143CB8] px-3.5 text-[11px] font-bold text-white shadow-blaze hover:opacity-95 active:translate-y-[1px] transition-all"
+              className="inline-flex h-9 items-center gap-1 rounded-full bg-gradient-to-r from-blaze to-[#0077ED] px-3.5 text-[11px] font-bold text-white shadow-blaze hover:opacity-95 active:translate-y-[1px] transition-all"
             >
               <span>{siteData.navigation.mobileCta}</span>
               <ArrowUpRight className="h-3.5 w-3.5 stroke-[2.5]" />
@@ -200,7 +200,7 @@ export const Header: React.FC<HeaderProps> = ({ onBookCall, onNavigate }) => {
             <span
               ref={dockPillRef}
               aria-hidden="true"
-              className="pointer-events-none absolute left-0 top-0 z-0 rounded-full bg-gradient-to-r from-blaze to-[#143CB8] shadow-[0_3px_0_0_#E5B946,0_6px_14px_-4px_rgba(1,30,124,0.35)] opacity-0"
+              className="pointer-events-none absolute left-0 top-0 z-0 rounded-full bg-gradient-to-r from-blaze to-[#0077ED] shadow-[0_3px_0_0_#E5B946,0_6px_14px_-4px_rgba(10,67,184,0.35)] opacity-0"
             />
             {MOBILE_DOCK_ITEMS.map(({ id, href, label, Icon }) => {
               const active = activeSection === id;
@@ -287,7 +287,7 @@ export const Header: React.FC<HeaderProps> = ({ onBookCall, onNavigate }) => {
                 setMobileOpen(false);
                 onBookCall();
               }}
-              className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-blaze to-[#143CB8] py-3.5 text-sm font-bold text-white shadow-blaze"
+              className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-blaze to-[#0077ED] py-3.5 text-sm font-bold text-white shadow-blaze"
             >
               <span>{siteData.navigation.desktopCta}</span>
               <ArrowUpRight className="h-4 w-4 stroke-[2.3]" />

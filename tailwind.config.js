@@ -19,10 +19,10 @@ export default {
           muted: '#7B7287',
         },
         blaze: {
-          DEFAULT: '#011E7C',
-          hover: '#001458',
-          soft: '#EBF0FA',
-          border: 'rgba(1, 30, 124, 0.28)',
+          DEFAULT: '#0A43B8',
+          hover: '#073393',
+          soft: '#EAF3FF',
+          border: 'rgba(10, 67, 184, 0.28)',
         },
         limepunch: {
           DEFAULT: '#D4F93E',

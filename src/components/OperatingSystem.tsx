@@ -210,10 +210,10 @@ export const OperatingSystem: React.FC = () => {
 
                 <div className="relative w-full flex-1 overflow-hidden">
                   <div className="os-lead absolute inset-0 flex flex-col items-center">
-                    <div className="flex-1 w-9 sm:w-12 grid grid-cols-3 border-x border-[#000D3B]/30 overflow-hidden">
-                      <div className="bg-[#011A6B]" />
-                      <div className="bg-[#143CB8]" />
-                      <div className="bg-[#00124F]" />
+                    <div className="flex-1 w-9 sm:w-12 grid grid-cols-3 border-x border-[#072B7A]/30 overflow-hidden">
+                      <div className="bg-[#0A43B8]" />
+                      <div className="bg-[#0077ED]" />
+                      <div className="bg-[#073393]" />
                     </div>
                     {/* Wood cone + graphite tip */}
                     <svg viewBox="8 0 48 54" preserveAspectRatio="none" className="w-9 sm:w-12 h-10 sm:h-12 shrink-0">
@@ -322,7 +322,7 @@ export const OperatingSystem: React.FC = () => {
                 <span
                   ref={pillRef}
                   aria-hidden="true"
-                  className="pointer-events-none absolute left-0 top-0 z-0 rounded-full bg-gradient-to-r from-blaze to-[#143CB8] shadow-sm opacity-0"
+                  className="pointer-events-none absolute left-0 top-0 z-0 rounded-full bg-gradient-to-r from-blaze to-[#0077ED] shadow-sm opacity-0"
                 />
                 {report.tabs.map((tab) => {
                   const active = tab.id === activeTab.id;

@@ -69,7 +69,7 @@ export const FaqAccordion: React.FC<FaqAccordionProps> = ({ onAskQuestion }) => 
             Got questions?
             <br />
             We’ve got{' '}
-            <span className="bg-gradient-to-r from-blaze via-[#143CB8] to-[#1D4ED8] bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-blaze via-[#0077ED] to-[#00A8F3] bg-clip-text text-transparent">
               answers.
             </span>
           </h2>
@@ -235,7 +235,7 @@ export const FaqAccordion: React.FC<FaqAccordionProps> = ({ onAskQuestion }) => 
             <button
               type="submit"
               aria-label="Ask AI Assistant"
-              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-gradient-to-r from-blaze to-[#143CB8] px-4 text-xs font-bold text-white shadow-sm hover:opacity-95 transition-opacity shrink-0"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-gradient-to-r from-blaze to-[#0077ED] px-4 text-xs font-bold text-white shadow-sm hover:opacity-95 transition-opacity shrink-0"
             >
               <span>Ask AI</span>
               <Send className="h-3.5 w-3.5" />

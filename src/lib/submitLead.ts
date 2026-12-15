@@ -42,7 +42,7 @@ export function buildLeadCalendlyUrl(
   url.searchParams.set('hide_gdpr_banner', '1');
   url.searchParams.set('background_color', 'ffffff');
   url.searchParams.set('text_color', '190b28');
-  url.searchParams.set('primary_color', '011e7c');
+  url.searchParams.set('primary_color', '0a43b8');
 
   if (options?.inline && typeof window !== 'undefined') {
     url.searchParams.set('embed_domain', window.location.hostname || siteData.brand.domain);

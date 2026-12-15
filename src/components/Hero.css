@@ -18,7 +18,7 @@
 }
 .hx-guide::after {
   content: ''; position: absolute; left: -0.5px; top: 0; width: 2px; height: 56px;
-  background: #143cb8;
+  background: #0077ed;
   animation: hx-tick 1.9s var(--glide) var(--d) both;
 }
 
@@ -38,7 +38,7 @@
 .hx-ink {
   display: inline-block;
   color: transparent;
-  background: linear-gradient(90deg, #011e7c 0 48%, #e5b946 50%, rgba(25, 11, 40, 0.1) 52%, rgba(25, 11, 40, 0) 66%) 0 0 / 300% 100% no-repeat;
+  background: linear-gradient(90deg, #0a43b8 0%, #0077ed 32%, #009ce8 48%, #e5b946 50%, rgba(25, 11, 40, 0.1) 52%, rgba(25, 11, 40, 0) 66%) 0 0 / 300% 100% no-repeat;
   -webkit-background-clip: text; background-clip: text;
   /* keeps glyph edges that tight tracking pushes outside the box */
   padding-right: 0.06em; margin-right: -0.06em;

@@ -140,7 +140,7 @@ export const Hero: React.FC<HeroProps> = ({ onBookCall, onScrollToPnl }) => {
         <span className="hx-guide left-1/2" style={at(140)} />
         <span className="hx-guide left-[88%]" style={at(280)} />
         <div className="hero-anim-floor absolute inset-x-[-25%] top-[56%] h-[500px] perspective-grid-floor" />
-        <div className="hero-anim-burst absolute left-1/2 top-16 -translate-x-1/2 h-72 w-[540px] rounded-full bg-gradient-to-r from-blaze/20 via-[#143CB8]/15 to-[#3B6CE6]/20 blur-3xl" />
+        <div className="hero-anim-burst absolute left-1/2 top-16 -translate-x-1/2 h-72 w-[540px] rounded-full bg-gradient-to-r from-blaze/18 via-[#0077ED]/14 to-[#00A8F3]/18 blur-3xl" />
       </div>
 
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
@@ -158,7 +158,7 @@ export const Hero: React.FC<HeroProps> = ({ onBookCall, onScrollToPnl }) => {
             <div className="relative flex items-end justify-center">
               <span
                 aria-hidden="true"
-                className="absolute bottom-2 h-24 w-24 lg:h-28 lg:w-28 rounded-full bg-gradient-to-tr from-blaze/20 to-[#143CB8]/20 border border-blaze/25"
+                className="absolute bottom-2 h-24 w-24 lg:h-28 lg:w-28 rounded-full bg-gradient-to-tr from-blaze/20 to-[#0077ED]/20 border border-blaze/25"
               />
               <img
                 src="/images/hero-founder-cutout.png"
@@ -235,7 +235,7 @@ export const Hero: React.FC<HeroProps> = ({ onBookCall, onScrollToPnl }) => {
                 {/* Top Sapphire & Champagne Gold Accent Hairline */}
                 <div
                   aria-hidden="true"
-                  className="hx-goldline h-[2.5px] w-full bg-gradient-to-r from-blaze via-[#E5B946] to-[#143CB8]"
+                  className="hx-goldline h-[2.5px] w-full bg-gradient-to-r from-blaze via-[#E5B946] to-[#0077ED]"
                 />
 
                 {/* 2-Column Highlighted Outcomes */}
@@ -276,7 +276,7 @@ export const Hero: React.FC<HeroProps> = ({ onBookCall, onScrollToPnl }) => {
                   onClick={onBookCall}
                   onPointerMove={pullArrow}
                   onPointerLeave={releaseArrow}
-                  className="hx-cta inline-flex min-h-[52px] whitespace-nowrap w-full sm:w-auto items-center justify-center gap-3 rounded-full bg-blaze pl-6 pr-2.5 py-2 text-sm font-bold text-white shadow-blaze hover:bg-blaze-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E5B946]"
+                  className="hx-cta inline-flex min-h-[52px] whitespace-nowrap w-full sm:w-auto items-center justify-center gap-3 rounded-full bg-gradient-to-r from-blaze to-[#0077ED] pl-6 pr-2.5 py-2 text-sm font-bold text-white shadow-blaze hover:opacity-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E5B946]"
                 >
                   <span>{siteData.hero.primaryCta}</span>
                   <span ref={ctaDotRef} className="hx-cta-dot flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-blaze ring-1 ring-[#E5B946]/60">

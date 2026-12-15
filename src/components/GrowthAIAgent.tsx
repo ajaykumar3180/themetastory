@@ -517,7 +517,7 @@ export const GrowthAIAgent: React.FC<GrowthAIAgentProps> = ({
                   </div>
 
                   {/* Centered Gradient Greeting & Headline */}
-                  <p className="mt-5 font-sans text-[19px] sm:text-[21px] font-medium tracking-[-0.015em] bg-gradient-to-r from-blaze via-[#143CB8] to-[#1D4ED8] bg-clip-text text-transparent">
+                  <p className="mt-5 font-sans text-[19px] sm:text-[21px] font-medium tracking-[-0.015em] bg-gradient-to-r from-blaze via-[#0077ED] to-[#00A8F3] bg-clip-text text-transparent">
                     Hello, Founder
                   </p>
                   <h3 className="mt-0.5 font-sans text-[22px] sm:text-[24px] font-bold tracking-[-0.025em] text-ink leading-snug">
@@ -559,7 +559,7 @@ export const GrowthAIAgent: React.FC<GrowthAIAgentProps> = ({
                       <button
                         type="submit"
                         aria-label={siteData.aiAgent.sendAriaLabel}
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blaze via-[#143CB8] to-[#1D4ED8] text-white shadow-[0_6px_16px_-4px_rgba(1,30,124,0.45)] hover:scale-105 transition-transform"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blaze to-[#0077ED] text-white shadow-[0_6px_16px_-4px_rgba(10,67,184,0.42)] hover:scale-105 transition-transform"
                       >
                         <ArrowUp className="h-4 w-4 stroke-[2.5]" />
                       </button>
@@ -705,7 +705,7 @@ export const GrowthAIAgent: React.FC<GrowthAIAgentProps> = ({
                           <button
                             type="button"
                             onClick={() => handleActionClick(msg.action!)}
-                            className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-blaze to-[#143CB8] px-3.5 py-1.5 text-[11px] font-bold text-white shadow-sm hover:opacity-95 transition-opacity"
+                            className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-blaze to-[#0077ED] px-3.5 py-1.5 text-[11px] font-bold text-white shadow-sm hover:opacity-95 transition-opacity"
                           >
                             <span>{msg.action.label.replace(' →', '')}</span>
                             <ArrowRight className="h-3 w-3" />
@@ -756,7 +756,7 @@ export const GrowthAIAgent: React.FC<GrowthAIAgentProps> = ({
                     <button
                       type="submit"
                       aria-label={siteData.aiAgent.sendAriaLabel}
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blaze via-[#143CB8] to-[#1D4ED8] text-white shadow-sm hover:opacity-95 transition-opacity"
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blaze to-[#0077ED] text-white shadow-sm hover:opacity-95 transition-opacity"
                     >
                       <ArrowUp className="h-3.5 w-3.5 stroke-[2.5]" />
                     </button>

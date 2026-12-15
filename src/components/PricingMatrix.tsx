@@ -136,7 +136,7 @@ export const PricingMatrix: React.FC<PricingMatrixProps> = ({
               <span
                 ref={pillRef}
                 aria-hidden="true"
-                className="pointer-events-none absolute left-0 top-0 z-0 rounded-full bg-gradient-to-r from-blaze to-[#143CB8] shadow-sm opacity-0"
+                className="pointer-events-none absolute left-0 top-0 z-0 rounded-full bg-gradient-to-r from-blaze to-[#0077ED] shadow-sm opacity-0"
               />
               {siteData.pricing.filters.map((filter) => {
                 const isActive = activeFilter === filter.id;
@@ -222,7 +222,7 @@ export const PricingMatrix: React.FC<PricingMatrixProps> = ({
                       onClick={() => onSelectPackage(tier.name)}
                       className={`mt-5 flex min-h-[44px] w-full items-center justify-center rounded-full px-5 py-2.5 font-sans text-xs font-bold transition-all ${
                         isRecommended
-                          ? 'bg-gradient-to-r from-blaze to-[#143CB8] text-white shadow-blaze hover:opacity-95'
+                          ? 'bg-gradient-to-r from-blaze to-[#0077ED] text-white shadow-blaze hover:opacity-95'
                           : 'bg-blaze-soft/85 text-blaze hover:bg-blaze hover:text-white'
                       }`}
                     >

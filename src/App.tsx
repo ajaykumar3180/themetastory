@@ -2,6 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { ProofStrip } from './components/ProofStrip';
+import { BrandFilmModal } from './components/BrandFilmModal';
 import { useLenisScroll } from './hooks/useLenisScroll';
 import { usePrefersReducedMotion } from './hooks/usePrefersReducedMotion';
 import { siteData } from './data/siteData';
@@ -45,9 +46,30 @@ export function App() {
     text: string;
     seq: number;
   } | null>(null);
+  const [showBrandFilm, setShowBrandFilm] = useState(false);
+  const brandFilmHandledRef = useRef(false);
   const progressBarRef = useRef<HTMLDivElement>(null);
   const reducedMotion = usePrefersReducedMotion();
   const { scrollTo } = useLenisScroll(reducedMotion);
+
+  const markBrandFilmSeen = useCallback(() => {
+    brandFilmHandledRef.current = true;
+  }, []);
+
+  // Pop open the brand film once per page load (including on refresh) when the visitor starts scrolling
+  useEffect(() => {
+    const handleFirstScroll = () => {
+      if (brandFilmHandledRef.current) return;
+      if (window.scrollY >= 24) {
+        markBrandFilmSeen();
+        setShowBrandFilm(true);
+        window.removeEventListener('scroll', handleFirstScroll);
+      }
+    };
+
+    window.addEventListener('scroll', handleFirstScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleFirstScroll);
+  }, [markBrandFilmSeen]);
 
   // Zero-overhead passive scroll hairline synced via rAF without GSAP overhead
   useEffect(() => {
@@ -78,25 +100,39 @@ export function App() {
 
   const handleNavigate = useCallback(
     (href: string) => {
+      markBrandFilmSeen();
       scrollTo(href);
     },
-    [scrollTo]
+    [markBrandFilmSeen, scrollTo]
   );
 
   const handleBookCall = useCallback(() => {
+    markBrandFilmSeen();
     scrollTo('#lead-form');
     window.setTimeout(() => {
       document.getElementById('lead-fullname')?.focus({ preventScroll: true });
     }, 380);
-  }, [scrollTo]);
+  }, [markBrandFilmSeen, scrollTo]);
 
   const handleSelectPackage = useCallback(
     (packageName: string) => {
+      markBrandFilmSeen();
       setSelectedPackage(packageName);
       scrollTo('#lead-form');
     },
-    [scrollTo]
+    [markBrandFilmSeen, scrollTo]
   );
+
+  const handleCloseBrandFilm = useCallback(() => {
+    setShowBrandFilm(false);
+  }, []);
+
+  const handleBookFromFilm = useCallback(() => {
+    setShowBrandFilm(false);
+    window.setTimeout(() => {
+      handleBookCall();
+    }, 60);
+  }, [handleBookCall]);
 
   return (
     <div className="relative min-h-screen bg-canvas text-ink overflow-x-clip">
@@ -108,7 +144,7 @@ export function App() {
         <div
           ref={progressBarRef}
           style={{ transform: 'scaleX(0)' }}
-          className="h-full w-full origin-left bg-gradient-to-r from-blaze via-[#143CB8] to-[#3B6CE6] will-change-transform"
+          className="h-full w-full origin-left bg-gradient-to-r from-blaze via-[#0077ED] to-[#00A8F3] will-change-transform"
         />
       </div>
 
@@ -151,6 +187,12 @@ export function App() {
           externalPrompt={faqPromptRequest}
         />
       </Suspense>
+
+      <BrandFilmModal
+        isOpen={showBrandFilm}
+        onClose={handleCloseBrandFilm}
+        onBookCall={handleBookFromFilm}
+      />
     </div>
   );
 }

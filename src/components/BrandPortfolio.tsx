@@ -138,7 +138,7 @@ const BrandCard: React.FC<BrandCardProps> = React.memo(({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={(e) => e.stopPropagation()}
-                className="fx-btn inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-full bg-gradient-to-r from-blaze to-[#143CB8] px-4 py-1.5 text-[11.5px] font-bold text-white shadow-[0_2px_0_0_#E5B946] focus:outline-none focus-visible:ring-2 focus-visible:ring-blaze focus-visible:ring-offset-2"
+                className="fx-btn inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-full bg-gradient-to-r from-blaze to-[#0077ED] px-4 py-1.5 text-[11.5px] font-bold text-white shadow-[0_2px_0_0_#E5B946] focus:outline-none focus-visible:ring-2 focus-visible:ring-blaze focus-visible:ring-offset-2"
               >
                 <span>{brand.ctaLabel.replace(' ↗', '')}</span>
                 <ArrowUpRight className="fx-arrow-up h-3.5 w-3.5" />
@@ -279,7 +279,7 @@ export const BrandPortfolio: React.FC = () => {
             <span
               ref={pillRef}
               aria-hidden="true"
-              className="pointer-events-none absolute left-0 top-0 z-[1] rounded-full bg-gradient-to-r from-blaze to-[#143CB8] shadow-[0_2px_0_0_#E5B946] opacity-0"
+              className="pointer-events-none absolute left-0 top-0 z-[1] rounded-full bg-gradient-to-r from-blaze to-[#0077ED] shadow-[0_2px_0_0_#E5B946] opacity-0"
             />
             {brands.map((b, idx) => {
               const active = activeSlideIdx === idx;
@@ -412,7 +412,7 @@ export const BrandPortfolio: React.FC = () => {
                     href={activeBrand.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-blaze to-[#143CB8] px-5 py-2.5 text-xs font-bold text-white shadow-blaze hover:opacity-95 transition-opacity"
+                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-blaze to-[#0077ED] px-5 py-2.5 text-xs font-bold text-white shadow-blaze hover:opacity-95 transition-opacity"
                   >
                     <span>{activeBrand.ctaLabel.replace(' ↗', '')}</span>
                     <ArrowUpRight className="h-4 w-4" />

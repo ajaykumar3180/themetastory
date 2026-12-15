@@ -52,7 +52,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             <button
               type="button"
               onClick={() => onNavigate('#lead-form')}
-              className="motion-right inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#143CB8] px-6 py-3.5 text-xs sm:text-sm font-semibold text-white shadow-blaze hover:bg-[#1D4ED8] active:translate-y-[2px] transition-all"
+              className="motion-right inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-blaze to-[#0077ED] px-6 py-3.5 text-xs sm:text-sm font-semibold text-white shadow-blaze hover:opacity-95 active:translate-y-[2px] transition-all"
             >
               <span>{siteData.footer.ctaBannerButton.replace(' →', '')}</span>
               <ArrowRight className="h-4 w-4" />

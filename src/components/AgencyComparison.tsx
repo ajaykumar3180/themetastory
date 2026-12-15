@@ -64,7 +64,7 @@ export const AgencyComparison: React.FC = () => {
                 <h2 className="font-sans text-[2.25rem] sm:text-5xl lg:text-[3.25rem] font-black tracking-[-0.035em] text-ink leading-none uppercase">
                   WHY F
                   <span className="inline-flex h-8 w-8 sm:h-11 sm:w-11 mx-0.5 align-middle items-center justify-center rounded-full border-[3.5px] sm:border-[4.5px] border-ink bg-white">
-                    <span className="h-3.5 w-3.5 sm:h-5 sm:w-5 rounded-full bg-gradient-to-tr from-blaze to-[#143CB8] ring-2 ring-ink" />
+                    <span className="h-3.5 w-3.5 sm:h-5 sm:w-5 rounded-full bg-gradient-to-tr from-blaze to-[#0077ED] ring-2 ring-ink" />
                   </span>
                   UNDERS SWITCH?
                 </h2>
@@ -81,7 +81,7 @@ export const AgencyComparison: React.FC = () => {
               </p>
 
               {/* Center Featured Bridge Pill */}
-              <div className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blaze to-[#143CB8] px-5 py-2 text-xs sm:text-[13px] font-black uppercase tracking-wider text-white shadow-blaze">
+              <div className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blaze to-[#0077ED] px-5 py-2 text-xs sm:text-[13px] font-black uppercase tracking-wider text-white shadow-blaze">
                 <span>Built For Real CM2 Profit</span>
               </div>
             </div>
@@ -95,7 +95,7 @@ export const AgencyComparison: React.FC = () => {
                 <h3 className="font-sans text-xl font-black tracking-tight text-ink uppercase">
                   {siteData.comparison.columns.theMetaStory}
                 </h3>
-                <span className="mt-1 h-1 w-14 rounded-full bg-gradient-to-r from-blaze to-[#143CB8]" />
+                <span className="mt-1 h-1 w-14 rounded-full bg-gradient-to-r from-blaze to-[#0077ED]" />
               </div>
 
               <ul className="space-y-4">
@@ -230,7 +230,7 @@ export const AgencyComparison: React.FC = () => {
 
             <a
               href="#lead-form"
-              className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-blaze to-[#143CB8] px-5 py-2 font-sans text-xs font-bold text-white shadow-blaze hover:opacity-95 transition-opacity"
+              className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-blaze to-[#0077ED] px-5 py-2 font-sans text-xs font-bold text-white shadow-blaze hover:opacity-95 transition-opacity"
             >
               <span>Connect Now</span>
               <ArrowUpRight className="h-3.5 w-3.5" />

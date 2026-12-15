@@ -68,7 +68,7 @@ const ModeSwitch: React.FC<{
       <span
         ref={pillRef}
         aria-hidden="true"
-        className="pointer-events-none absolute left-0 top-0 rounded-full bg-gradient-to-r from-blaze to-[#143CB8] shadow-[0_2px_0_0_#E5B946] opacity-0"
+        className="pointer-events-none absolute left-0 top-0 rounded-full bg-gradient-to-r from-blaze to-[#0077ED] shadow-[0_2px_0_0_#E5B946] opacity-0"
       />
       {BOOKING_MODES.map(({ id, Icon, short, long }) => {
         const active = mode === id;

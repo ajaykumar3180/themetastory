@@ -50,7 +50,7 @@ export const LiveGrowthCommandCard: React.FC = React.memo(() => {
   const numDelay = initialMountRef.current ? 320 : 0;
   const numDur = initialMountRef.current ? 920 : 560;
   const activeStage = stages[activeIndex];
-  const isOrangeAccent = activeStage.accent === 'emerald';
+  const isElectricBlueAccent = activeStage.accent === 'emerald';
   const animatedHeadline = useAnimatedMetricText(activeStage.metricValue, reducedMotion, numDur, numDelay);
   const animatedDelta = useAnimatedMetricText(activeStage.metricDelta, reducedMotion, numDur - 60, numDelay);
   const animatedSub0 = useAnimatedMetricText(
@@ -97,8 +97,8 @@ export const LiveGrowthCommandCard: React.FC = React.memo(() => {
     [activeStage.sparkline]
   );
 
-  // Use brand Cobalt Blue (#011E7C) and Meta Story Orange (#FF6B00)
-  const strokeColor = isOrangeAccent ? '#FF6B00' : '#011E7C';
+  // Use brand Cobalt Blue (#0A43B8) for stages 1-2 and Electric Logo Blue (#0077ED) for stages 3-4
+  const strokeColor = isElectricBlueAccent ? '#0077ED' : '#0A43B8';
 
   return (
     <div
@@ -175,12 +175,12 @@ export const LiveGrowthCommandCard: React.FC = React.memo(() => {
             );
           }
         }}
-        className="mobile-glint-sweep mt-2.5 sm:mt-3 sm:min-h-[248px] flex flex-col justify-between gap-2.5 sm:gap-0 rounded-xl sm:rounded-2xl border border-blaze/12 bg-gradient-to-br from-[#F2F5FC] via-[#FAF7FD] to-[#FFF6EE] p-3.5 sm:p-5 text-ink relative overflow-hidden"
+        className="mobile-glint-sweep mt-2.5 sm:mt-3 sm:min-h-[248px] flex flex-col justify-between gap-2.5 sm:gap-0 rounded-xl sm:rounded-2xl border border-blaze/12 bg-gradient-to-br from-[#F2F5FC] via-[#F7FAFF] to-[#EDF7FF] p-3.5 sm:p-5 text-ink relative overflow-hidden"
       >
         <div
           aria-hidden="true"
           className={`pointer-events-none absolute -top-12 -right-12 h-36 w-36 rounded-full blur-3xl opacity-25 ${
-            isOrangeAccent ? 'bg-[#FF6B00]' : 'bg-blaze'
+            isElectricBlueAccent ? 'bg-[#0077ED]' : 'bg-blaze'
           }`}
         />
 
@@ -189,8 +189,8 @@ export const LiveGrowthCommandCard: React.FC = React.memo(() => {
             <div className="flex items-center gap-2 min-h-[22px] sm:min-h-[24px]">
               <span
                 className={`shrink-0 whitespace-nowrap rounded-full border px-2 sm:px-2.5 py-0.5 text-[9.5px] sm:text-[10px] font-bold bg-white shadow-xs sm:shadow-sm ${
-                  isOrangeAccent
-                    ? 'border-[#FF6B00]/25 text-[#D95700]'
+                  isElectricBlueAccent
+                    ? 'border-[#0077ED]/25 text-[#0066CC]'
                     : 'border-blaze/20 text-blaze'
                 }`}
               >
@@ -207,7 +207,7 @@ export const LiveGrowthCommandCard: React.FC = React.memo(() => {
               </span>
               <span
                 className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded-full px-2 sm:px-2.5 py-0.5 text-[10px] sm:text-[10.5px] font-bold text-white shadow-sm ${
-                  isOrangeAccent ? 'bg-[#FF6B00]' : 'bg-blaze'
+                  isElectricBlueAccent ? 'bg-gradient-to-r from-[#0A43B8] to-[#0077ED]' : 'bg-blaze'
                 }`}
               >
                 <TrendingUp className="h-3 w-3 shrink-0" />

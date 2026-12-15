@@ -108,7 +108,7 @@ export const ProofStrip: React.FC = () => {
 
                   <h2 className="mt-2.5 sm:mt-3 font-display text-[2.1rem] sm:text-5xl lg:text-[3.35rem] leading-[0.94] font-black tracking-[-0.04em] text-ink">
                     You can{' '}
-                    <span className="bg-gradient-to-r from-blaze to-[#143CB8] bg-clip-text text-transparent">
+                    <span className="bg-gradient-to-r from-blaze via-[#0077ED] to-[#00A8F3] bg-clip-text text-transparent">
                       trust us.
                     </span>
                   </h2>
@@ -142,7 +142,7 @@ export const ProofStrip: React.FC = () => {
                         key={milestone.id}
                         style={cssVars({
                           '--d': `${idx * 140}ms`,
-                          '--tone': isGold ? '#E5B946' : '#143CB8',
+                          '--tone': isGold ? '#E5B946' : '#0077ED',
                         })}
                         className="milestone-card fx-card vr-card relative p-3.5 sm:p-5 hover:bg-blaze-soft/30"
                       >

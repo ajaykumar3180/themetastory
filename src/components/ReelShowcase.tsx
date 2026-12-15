@@ -488,7 +488,7 @@ export const ReelShowcase: React.FC = () => {
               {/* Minimal Play Trigger on Center Card */}
               {isCenter && (
                 <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/80 bg-white/85 text-blaze shadow-lg backdrop-blur-md transition-transform duration-300 group-hover:scale-110 group-hover:bg-gradient-to-r group-hover:from-blaze group-hover:to-[#143CB8] group-hover:text-white">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/80 bg-white/85 text-blaze shadow-lg backdrop-blur-md transition-transform duration-300 group-hover:scale-110 group-hover:bg-gradient-to-r group-hover:from-blaze group-hover:to-[#0077ED] group-hover:text-white">
                     <Play className="h-4 w-4 fill-current translate-x-0.5" />
                   </span>
                 </div>
@@ -535,7 +535,7 @@ export const ReelShowcase: React.FC = () => {
             href={activeCenterReel.instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden sm:inline-flex shrink-0 items-center gap-1 rounded-full bg-gradient-to-r from-blaze to-[#143CB8] px-3 py-1 text-[10px] font-bold text-white hover:opacity-95 transition-opacity"
+            className="hidden sm:inline-flex shrink-0 items-center gap-1 rounded-full bg-gradient-to-r from-blaze to-[#0077ED] px-3 py-1 text-[10px] font-bold text-white hover:opacity-95 transition-opacity"
           >
             <span>Instagram</span>
             <ArrowUpRight className="h-3 w-3" />
@@ -562,7 +562,7 @@ export const ReelShowcase: React.FC = () => {
                 aria-label={`Focus reel ${i + 1}: ${r.brand}`}
                 className={`h-1.5 rounded-full transition-all duration-300 ${
                   i === centerIdx
-                    ? 'w-5 bg-gradient-to-r from-blaze to-[#143CB8]'
+                    ? 'w-5 bg-gradient-to-r from-blaze to-[#0077ED]'
                     : 'w-1.5 bg-ink/20 hover:bg-blaze/50'
                 }`}
               />
@@ -659,7 +659,7 @@ export const ReelShowcase: React.FC = () => {
                       >
                         <div
                           style={{ width: `${videoProgress}%` }}
-                          className="h-full rounded-full bg-gradient-to-r from-blaze to-[#143CB8] transition-[width] duration-100"
+                          className="h-full rounded-full bg-gradient-to-r from-blaze to-[#0077ED] transition-[width] duration-100"
                         />
                       </div>
 
@@ -762,7 +762,7 @@ export const ReelShowcase: React.FC = () => {
                   href={activeReel.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-4 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-blaze to-[#143CB8] px-6 py-3 text-xs font-bold text-white shadow-blaze hover:opacity-95 transition-opacity"
+                  className="mt-4 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-blaze to-[#0077ED] px-6 py-3 text-xs font-bold text-white shadow-blaze hover:opacity-95 transition-opacity"
                 >
                   <span>{activeReel.ctaLabel.replace(' ↗', '')}</span>
                   <ArrowUpRight className="h-4 w-4" />
