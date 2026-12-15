@@ -50,12 +50,28 @@ export const Header: React.FC<HeaderProps> = ({ onBookCall, onNavigate }) => {
   }, []);
 
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 20);
+    let rafId = 0;
+    let lastScrolled = window.scrollY > 20;
+    setScrolled(lastScrolled);
+
+    const update = () => {
+      rafId = 0;
+      const next = window.scrollY > 20;
+      if (next !== lastScrolled) {
+        lastScrolled = next;
+        setScrolled(next);
+      }
     };
-    onScroll();
+
+    const onScroll = () => {
+      if (!rafId) rafId = requestAnimationFrame(update);
+    };
+
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
   }, []);
 
   useEscapeKey(mobileOpen, () => setMobileOpen(false));

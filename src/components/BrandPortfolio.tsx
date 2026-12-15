@@ -69,12 +69,14 @@ const BrandCard: React.FC<BrandCardProps> = React.memo(({
             alt=""
             aria-hidden="true"
             loading="lazy"
-            className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover blur-xl opacity-75 saturate-110"
+            decoding="async"
+            className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover blur-md opacity-75 saturate-110"
           />
           <img
             src={brand.imageUrl}
             alt={`${brand.name} — ${brand.category}`}
             loading="lazy"
+            decoding="async"
             className="bp-photo relative z-10 h-full w-full object-contain"
           />
         </div>
@@ -205,7 +207,11 @@ export const BrandPortfolio: React.FC = () => {
 
   const brands = siteData.brandPortfolio.items;
 
-  const handleTrackScroll = useCallback(() => {
+  const scrollRafRef = useRef(0);
+
+  const runTrackScroll = useCallback(() => {
+    scrollRafRef.current = 0;
+    if (typeof window !== 'undefined' && window.innerWidth >= 640) return;
     const track = trackRef.current;
     const first = track?.children[0] as HTMLElement | undefined;
     if (!track || !first) return;
@@ -225,11 +231,19 @@ export const BrandPortfolio: React.FC = () => {
     setActiveSlideIdx(Math.min(track.children.length - 1, Math.max(0, Math.round(position))));
   }, []);
 
+  const handleTrackScroll = useCallback(() => {
+    if (scrollRafRef.current) return;
+    scrollRafRef.current = requestAnimationFrame(runTrackScroll);
+  }, [runTrackScroll]);
+
   useEffect(() => {
-    handleTrackScroll();
-    window.addEventListener('resize', handleTrackScroll);
-    return () => window.removeEventListener('resize', handleTrackScroll);
-  }, [handleTrackScroll]);
+    runTrackScroll();
+    window.addEventListener('resize', handleTrackScroll, { passive: true });
+    return () => {
+      window.removeEventListener('resize', handleTrackScroll);
+      if (scrollRafRef.current) cancelAnimationFrame(scrollRafRef.current);
+    };
+  }, [handleTrackScroll, runTrackScroll]);
 
   const scrollToBrandSlide = (idx: number) => {
     const track = trackRef.current;

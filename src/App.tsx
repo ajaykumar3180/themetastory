@@ -2,7 +2,6 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { ProofStrip } from './components/ProofStrip';
-import { BrandFilmModal } from './components/BrandFilmModal';
 import { useLenisScroll } from './hooks/useLenisScroll';
 import { usePrefersReducedMotion } from './hooks/usePrefersReducedMotion';
 import { siteData } from './data/siteData';
@@ -37,6 +36,9 @@ const Footer = lazy(() =>
 );
 const GrowthAIAgent = lazy(() =>
   import('./components/GrowthAIAgent').then((m) => ({ default: m.GrowthAIAgent }))
+);
+const BrandFilmModal = lazy(() =>
+  import('./components/BrandFilmModal').then((m) => ({ default: m.BrandFilmModal }))
 );
 
 export function App() {
@@ -202,14 +204,15 @@ export function App() {
             externalPrompt={faqPromptRequest}
           />
         )}
+        {(mountAssistant || showBrandFilm) && (
+          <BrandFilmModal
+            isOpen={showBrandFilm}
+            onClose={handleCloseBrandFilm}
+            onBookCall={handleBookFromFilm}
+            onMediaReady={startBackgroundVideoWarmup}
+          />
+        )}
       </Suspense>
-
-      <BrandFilmModal
-        isOpen={showBrandFilm}
-        onClose={handleCloseBrandFilm}
-        onBookCall={handleBookFromFilm}
-        onMediaReady={startBackgroundVideoWarmup}
-      />
     </div>
   );
 }

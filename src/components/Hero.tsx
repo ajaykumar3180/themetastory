@@ -140,7 +140,7 @@ export const Hero: React.FC<HeroProps> = ({ onBookCall, onScrollToPnl }) => {
         <span className="hx-guide left-1/2" style={at(140)} />
         <span className="hx-guide left-[88%]" style={at(280)} />
         <div className="hero-anim-floor absolute inset-x-[-25%] top-[56%] h-[500px] perspective-grid-floor" />
-        <div className="hero-anim-burst absolute left-1/2 top-16 -translate-x-1/2 h-72 w-[540px] rounded-full bg-gradient-to-r from-blaze/18 via-[#0077ED]/14 to-[#00A8F3]/18 blur-3xl" />
+        <div className="hero-anim-burst absolute left-1/2 top-16 -translate-x-1/2 h-80 w-[560px] rounded-full bg-[radial-gradient(closest-side,rgba(1,30,124,0.18),rgba(0,119,237,0.11)_55%,transparent)]" />
       </div>
 
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6">

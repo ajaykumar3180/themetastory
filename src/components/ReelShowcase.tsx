@@ -61,6 +61,7 @@ export const ReelShowcase: React.FC = () => {
   const movedDistanceRef = useRef(0);
   const isMobileRef = useRef(false);
   const wheelSnapTimerRef = useRef<number | null>(null);
+  const wakeLoopRef = useRef<() => void>(() => {});
 
   const originRectRef = useRef<DOMRect | null>(null);
   const modalCardRef = useRef<HTMLDivElement>(null);
@@ -94,6 +95,7 @@ export const ReelShowcase: React.FC = () => {
       if (isPointerDownRef.current) return;
       velocityRef.current = 0;
       targetPosRef.current = Math.round(targetPosRef.current) + 1;
+      wakeLoopRef.current();
     }, 5200);
     return () => window.clearInterval(interval);
   }, [reducedMotion, activeReel, hoveredIdx, isDraggingUI, isSectionVisible]);
@@ -148,13 +150,16 @@ export const ReelShowcase: React.FC = () => {
         el.style.transform = `translate3d(${translateX.toFixed(2)}px, 0, 0) scale(${scale.toFixed(4)}) rotateY(${rotateY.toFixed(2)}deg)`;
         el.style.zIndex = String(zIndex);
         el.style.opacity = opacity.toFixed(3);
-        el.style.filter = abs < 0.35 ? 'brightness(1)' : `brightness(${Math.max(0.84, 1 - abs * 0.05).toFixed(2)})`;
+        el.style.filter = abs < 0.35 ? '' : `brightness(${Math.max(0.84, 1 - abs * 0.05).toFixed(2)})`;
         el.style.pointerEvents = opacity > 0.12 ? 'auto' : 'none';
       }
     };
 
     applyArcTransforms(currentPosRef.current);
-    if (!isSectionVisible) return;
+    if (!isSectionVisible) {
+      wakeLoopRef.current = () => {};
+      return;
+    }
 
     const tick = () => {
       if (reducedMotion) {
@@ -172,19 +177,44 @@ export const ReelShowcase: React.FC = () => {
         currentPosRef.current += diff * 0.14;
       }
 
-      applyArcTransforms(currentPosRef.current);
-
       const rounded = ((Math.round(currentPosRef.current) % total) + total) % total;
       if (rounded !== centerIdxRef.current) {
         centerIdxRef.current = rounded;
         setCenterIdx(rounded);
       }
 
+      const settled =
+        !isPointerDownRef.current &&
+        Math.abs(velocityRef.current) <= 0.0012 &&
+        Math.abs(targetPosRef.current - currentPosRef.current) < 0.0008;
+
+      if (settled) {
+        currentPosRef.current = targetPosRef.current;
+        applyArcTransforms(currentPosRef.current);
+        rafId = 0;
+        return;
+      }
+
+      applyArcTransforms(currentPosRef.current);
       rafId = requestAnimationFrame(tick);
     };
 
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+    const startLoop = () => {
+      if (!rafId) rafId = requestAnimationFrame(tick);
+    };
+    wakeLoopRef.current = startLoop;
+
+    if (
+      Math.abs(targetPosRef.current - currentPosRef.current) >= 0.0008 ||
+      Math.abs(velocityRef.current) > 0.0012
+    ) {
+      startLoop();
+    }
+
+    return () => {
+      wakeLoopRef.current = () => {};
+      if (rafId) cancelAnimationFrame(rafId);
+    };
   }, [total, reducedMotion, isSectionVisible]);
 
   // Smooth trackpad / horizontal wheel scrolling on the arc stage
@@ -199,10 +229,12 @@ export const ReelShowcase: React.FC = () => {
       e.preventDefault();
       velocityRef.current = 0;
       targetPosRef.current += horiz * 0.0042;
+      wakeLoopRef.current();
 
       if (wheelSnapTimerRef.current) window.clearTimeout(wheelSnapTimerRef.current);
       wheelSnapTimerRef.current = window.setTimeout(() => {
         targetPosRef.current = Math.round(targetPosRef.current);
+        wakeLoopRef.current();
       }, 140);
     };
 
@@ -216,6 +248,7 @@ export const ReelShowcase: React.FC = () => {
   const rotateToOffsetDelta = useCallback((deltaSteps: number) => {
     velocityRef.current = 0;
     targetPosRef.current = Math.round(targetPosRef.current) + deltaSteps;
+    wakeLoopRef.current();
   }, []);
 
   const focusNearestToIndex = useCallback(
@@ -223,6 +256,7 @@ export const ReelShowcase: React.FC = () => {
       velocityRef.current = 0;
       const offset = wrapContinuousOffset(targetIdx, Math.round(currentPosRef.current), total);
       targetPosRef.current = Math.round(currentPosRef.current) + offset;
+      wakeLoopRef.current();
     },
     [total]
   );
@@ -238,6 +272,7 @@ export const ReelShowcase: React.FC = () => {
     lastMoveTimeRef.current = performance.now();
     movedDistanceRef.current = 0;
     setIsDraggingUI(true);
+    wakeLoopRef.current();
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -257,6 +292,7 @@ export const ReelShowcase: React.FC = () => {
 
     lastMoveXRef.current = e.clientX;
     lastMoveTimeRef.current = now;
+    wakeLoopRef.current();
   };
 
   const handlePointerRelease = () => {
@@ -268,6 +304,7 @@ export const ReelShowcase: React.FC = () => {
       velocityRef.current = 0;
       targetPosRef.current = Math.round(currentPosRef.current);
     }
+    wakeLoopRef.current();
   };
 
   const handleOpenReel = useCallback(
@@ -481,7 +518,7 @@ export const ReelShowcase: React.FC = () => {
                   loop
                   muted
                   playsInline
-                  preload="auto"
+                  preload={shouldAutoPlayPreview ? 'auto' : 'metadata'}
                   className="pointer-events-none absolute inset-0 z-10 h-full w-full object-cover"
                 />
               )}

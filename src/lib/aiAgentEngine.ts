@@ -402,7 +402,7 @@ export function generateAgentReply(rawInput: string): AgentReply {
 
       case 'contact':
         return {
-          text: 'You can reach The Meta Story directly on WhatsApp/Call at +91 86288 94025 or email ajay@themetastory.com / themetastoryinfo@gmail.com. Or click below to book your Free 30-Minute Growth Call directly on Calendly — we audit your ad account & storefront beforehand and come ready with 3 fixes.',
+          text: `You can reach The Meta Story directly on WhatsApp/Call at ${siteData.brand.whatsappDisplay} or email ${siteData.brand.email} / ${siteData.brand.secondaryEmail}. Or click below to book your Free 30-Minute Growth Call directly on Calendly — we audit your ad account & storefront beforehand and come ready with 3 fixes.`,
           action: { label: actions.bookAudit, type: 'scroll', target: '#lead-form' },
         };
 

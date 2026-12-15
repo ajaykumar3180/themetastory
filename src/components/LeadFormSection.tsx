@@ -3,16 +3,18 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
+  BarChart3,
   Calendar,
   CheckCircle2,
   Clock,
-  Globe2,
+  Layers,
   Loader2,
   Mail,
   MessageCircle,
-  Phone,
   ShieldCheck,
+  Zap,
 } from 'lucide-react';
+import { WhatsAppLogoIcon } from './WhatsAppLauncher';
 import { siteData } from '../data/siteData';
 import {
   buildLeadCalendlyUrl,
@@ -68,7 +70,7 @@ const ModeSwitch: React.FC<{
       <span
         ref={pillRef}
         aria-hidden="true"
-        className="pointer-events-none absolute left-0 top-0 rounded-full bg-gradient-to-r from-blaze to-[#0077ED] shadow-[0_2px_0_0_#E5B946] opacity-0"
+        className="pointer-events-none absolute left-0 top-0 rounded-full bg-[#081B4B] shadow-sm opacity-0"
       />
       {BOOKING_MODES.map(({ id, Icon, short, long }) => {
         const active = mode === id;
@@ -80,12 +82,12 @@ const ModeSwitch: React.FC<{
             data-tab-active={active}
             onClick={() => onChange(id)}
             className={`relative z-10 flex min-h-[44px] items-center justify-center gap-1.5 rounded-full px-2.5 sm:px-3 text-[11.5px] sm:text-xs font-bold whitespace-nowrap transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-blaze focus-visible:ring-offset-1 ${
-              active ? 'text-white' : 'text-slate-warm hover:text-ink'
+              active ? 'text-white' : 'text-ink/80 hover:text-ink'
             }`}
           >
             <Icon
               className={`h-3.5 w-3.5 shrink-0 transition-colors duration-300 ${
-                active ? 'text-[#FDE68A]' : 'text-blaze'
+                active ? 'text-white' : 'text-ink/75'
               }`}
             />
             <span className="sm:hidden">{short}</span>
@@ -127,26 +129,34 @@ const TextField: React.FC<{
   error?: string;
   className?: string;
   onChange: (next: string) => void;
-}> = ({ id, label, type, value, placeholder, autoComplete, error, className = '', onChange }) => (
-  <div className="bk-field">
-    <label htmlFor={id} className="bk-label block text-xs font-semibold text-ink mb-1.5">
-      {label}
-    </label>
-    <input
-      id={id}
-      required
-      type={type}
-      value={value}
-      autoComplete={autoComplete}
-      aria-invalid={Boolean(error)}
-      aria-describedby={error ? `${id}-error` : undefined}
-      onChange={(e) => onChange(e.target.value)}
-      placeholder={placeholder}
-      className={`bk-input min-h-[48px] w-full rounded-xl border border-ink/15 bg-white px-4 py-3 text-sm text-ink placeholder:text-slate-muted/70 focus:border-blaze focus:outline-none ${className}`}
-    />
-    <FieldError id={`${id}-error`} message={error} />
-  </div>
-);
+}> = ({ id, label, type, value, placeholder, autoComplete, error, className = '', onChange }) => {
+  const hasAsterisk = label.endsWith(' *');
+  const labelText = hasAsterisk ? label.slice(0, -2) : label;
+  return (
+    <div className="bk-field">
+      <label
+        htmlFor={id}
+        className="bk-label block text-[10.5px] font-bold uppercase tracking-[0.06em] text-ink mb-0.5"
+      >
+        {labelText}
+        {hasAsterisk && <span className="text-blaze"> *</span>}
+      </label>
+      <input
+        id={id}
+        required
+        type={type}
+        value={value}
+        autoComplete={autoComplete}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? `${id}-error` : undefined}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        className={`bk-line min-h-[42px] w-full rounded-none border-0 border-b border-ink/20 bg-transparent px-0 py-2 text-sm text-ink placeholder:text-slate-muted/75 focus:border-blaze focus:outline-none ${className}`}
+      />
+      <FieldError id={`${id}-error`} message={error} />
+    </div>
+  );
+};
 
 const CalendlyFrame: React.FC<{ src: string; title: string; className: string }> = ({
   src,
@@ -167,6 +177,8 @@ const CalendlyFrame: React.FC<{ src: string; title: string; className: string }>
     </div>
   );
 };
+
+const CHECKLIST_ICONS = [BarChart3, Layers, Zap] as const;
 
 export const LeadFormSection: React.FC<LeadFormSectionProps> = ({
   selectedPackage,
@@ -297,25 +309,50 @@ export const LeadFormSection: React.FC<LeadFormSectionProps> = ({
   };
 
   return (
-    <section id="lead-form" ref={sectionRef} className="relative py-10 sm:py-16 overflow-x-clip">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="zoom-stage-container editorial-card rounded-[24px] sm:rounded-3xl p-4 sm:p-8 lg:p-10 grid grid-cols-1 gap-6 sm:gap-7 lg:gap-x-10 lg:gap-y-6 lg:grid-cols-12 lg:grid-rows-[auto_1fr] items-start">
+    <section
+      id="lead-form"
+      ref={sectionRef}
+      className="relative py-12 sm:py-16 bg-[#FAFAFC] overflow-hidden"
+    >
+      {/* Clean deep-navy diagonal corner accent behind the form card on desktop */}
+      <div
+        aria-hidden="true"
+        style={{ clipPath: 'polygon(100% 18%, 100% 100%, 0% 100%)' }}
+        className="hidden lg:block pointer-events-none absolute bottom-0 right-0 h-64 w-80 bg-[#081B4B]"
+      />
+
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="zoom-stage-container grid grid-cols-1 gap-7 lg:gap-x-10 lg:gap-y-5 lg:grid-cols-12 lg:grid-rows-[auto_1fr] items-start">
           {/* 1. Section Headline (Always first on both Mobile & Desktop Top-Left) */}
-          <Reveal ratio={0.5} className="lg:col-span-5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="fx-up text-[10.5px] sm:text-[11px] font-bold uppercase tracking-[0.16em] text-blaze">
+          <Reveal ratio={0.5} className="lg:col-span-5 text-center lg:text-left">
+            <div className="flex items-center justify-center lg:justify-start gap-2.5">
+              <span
+                aria-hidden="true"
+                className="fx-rule h-[1.5px] w-6 bg-blaze rounded-full lg:hidden"
+              />
+              <span className="fx-up text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.16em] text-ink">
                 {siteData.leadForm.eyebrow}
               </span>
-              <span className="fx-up inline-flex items-center gap-1 rounded-full bg-emerald-soft px-2.5 py-0.5 text-[9.5px] sm:text-[10px] font-bold text-emerald">
-                <Globe2 className="h-3 w-3" />
-                {siteData.brand.coverageBadge}
-              </span>
+              <span
+                aria-hidden="true"
+                className="fx-rule h-[1.5px] w-6 sm:w-8 bg-blaze rounded-full"
+              />
             </div>
 
-            <h2 className="mt-2.5 font-display text-[1.75rem] sm:text-4xl font-black tracking-tight text-ink leading-[1.1]">
-              <MaskText text={siteData.leadForm.title} />
+            <h2 className="mt-3 font-display text-[2.1rem] sm:text-[3.05rem] font-black uppercase tracking-[-0.02em] text-ink leading-[0.98]">
+              <span className="block">
+                <MaskText text="Book Your Free" />
+              </span>
+              <span className="mt-1.5 inline-block -skew-x-6 rounded-md bg-gradient-to-r from-[#011E7C] via-[#0A43B8] to-[#005CE6] px-4 sm:px-5 py-1 text-white shadow-sm">
+                <span className="inline-block skew-x-6 tracking-[-0.01em]">
+                  <MaskText text="Growth Call" />
+                </span>
+              </span>
             </h2>
-            <p style={cssVars({ '--r': 4 })} className="fx-up mt-2 text-xs sm:text-[15px] leading-relaxed text-slate-warm">
+            <p
+              style={cssVars({ '--r': 4 })}
+              className="fx-up mt-3.5 mx-auto lg:mx-0 max-w-md text-[13px] sm:text-[14px] leading-relaxed text-slate-warm"
+            >
               {siteData.leadForm.subtitle}
             </p>
           </Reveal>
@@ -324,7 +361,7 @@ export const LeadFormSection: React.FC<LeadFormSectionProps> = ({
           <div
             ref={panelRef}
             data-keep-clear
-            className="motion-right scroll-mt-24 min-w-0 lg:col-span-7 lg:row-span-2 sm:rounded-2xl sm:border sm:border-ink/8 sm:bg-canvas/55 p-0 sm:p-7"
+            className="motion-right scroll-mt-24 min-w-0 lg:col-span-7 lg:row-span-2 rounded-[24px] sm:rounded-[28px] border border-ink/8 bg-white p-5 sm:p-8 shadow-[0_20px_50px_-24px_rgba(25,11,40,0.12)]"
           >
             <Reveal ratio={0.12}>
               {/* Top Mode Switcher: Audit Form vs Direct Calendly */}
@@ -507,7 +544,7 @@ export const LeadFormSection: React.FC<LeadFormSectionProps> = ({
                           error={errors.brandUrl}
                           onChange={editField('brandUrl', setBrandUrl)}
                         />
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-0 sm:[&>*:first-child]:pr-5 sm:[&>*:first-child]:border-r sm:[&>*:first-child]:border-ink/10 sm:[&>*:last-child]:pl-5">
                           <TextField
                             id="lead-email"
                             type="email"
@@ -534,7 +571,7 @@ export const LeadFormSection: React.FC<LeadFormSectionProps> = ({
                         <button
                           type="button"
                           onClick={handleNextStep}
-                          className="fx-btn mt-2 inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full bg-blaze px-6 py-3.5 text-sm font-semibold text-white shadow-blaze hover:bg-blaze-hover"
+                          className="fx-btn mt-3 inline-flex min-h-[50px] w-full items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-[#081B4B] via-[#011E7C] to-[#0A43B8] px-6 py-3.5 text-xs sm:text-[13px] font-bold uppercase tracking-[0.08em] text-white shadow-blaze hover:opacity-95"
                         >
                           <span>{siteData.leadForm.steps.continueLabel.replace(' →', '')}</span>
                           <ArrowRight className="fx-arrow h-4 w-4" />
@@ -640,7 +677,7 @@ export const LeadFormSection: React.FC<LeadFormSectionProps> = ({
                             type="submit"
                             disabled={isSubmitting}
                             aria-busy={isSubmitting}
-                            className="fx-btn inline-flex min-h-[50px] flex-1 items-center justify-center gap-2 rounded-full bg-blaze px-6 py-3.5 text-sm font-semibold text-white shadow-blaze hover:bg-blaze-hover disabled:opacity-70"
+                            className="fx-btn inline-flex min-h-[50px] flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#081B4B] via-[#011E7C] to-[#0A43B8] px-6 py-3.5 text-xs sm:text-[13px] font-bold uppercase tracking-[0.06em] text-white shadow-blaze hover:opacity-95 disabled:opacity-70"
                           >
                             {isSubmitting ? (
                               <Loader2 className="h-4 w-4 animate-spin" />
@@ -662,47 +699,69 @@ export const LeadFormSection: React.FC<LeadFormSectionProps> = ({
             </Reveal>
           </div>
 
-          {/* 3. Pre-Call Checklist + Symmetrical Tappable Direct Channels Bento */}
+          {/* 3. Pre-Call Audit Card + Distinct Direct Channels Bento */}
           <div className="motion-left lg:col-span-5 flex flex-col justify-between gap-4 sm:gap-5">
-            <ol className="divide-y divide-ink/8 rounded-2xl border border-ink/8 bg-[#FAF8FC] px-4">
-              {siteData.leadForm.checklist.map((item) => (
-                <li
-                  key={item.step}
-                  className="flex items-start gap-3 py-3"
-                >
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blaze-soft font-mono text-[10.5px] font-bold text-blaze">
-                    {item.step}
-                  </span>
-                  <span className="text-xs sm:text-[13px] leading-snug text-ink/90">
-                    {item.text}
-                  </span>
-                </li>
-              ))}
-            </ol>
+            {/* Distinct Tinted Pre-Call Checklist Card */}
+            <div className="rounded-2xl border border-blaze/15 bg-[#F4F7FF]/85 p-4 sm:p-5">
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-blaze/10">
+                <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-blaze">
+                  Included Before Your Call
+                </span>
+                <span className="rounded-full bg-white px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#081B4B] shadow-2xs">
+                  30-Min Audit
+                </span>
+              </div>
 
-            {/* Modern Interactive Contact Bento Grid (Zero Ragged Colons) */}
-            <div className="space-y-2.5 font-sans">
-              {/* Row 1: 2-Column Interactive Quick Action Tiles */}
-              <div className="grid grid-cols-2 gap-2.5">
+              <ol className="mt-1 divide-y divide-blaze/10">
+                {siteData.leadForm.checklist.map((item, idx) => {
+                  const Icon = CHECKLIST_ICONS[idx % CHECKLIST_ICONS.length];
+                  return (
+                    <li
+                      key={item.step}
+                      className="flex items-center gap-3 py-2.5 last:pb-0"
+                    >
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white border border-blaze/10 text-blaze shadow-2xs">
+                        <Icon className="h-4 w-4" />
+                      </span>
+                      <span className="text-xs sm:text-[13px] font-medium leading-snug text-ink/90">
+                        {item.text}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+
+            {/* Direct Contact Channels (2-Col Tiles + Email/Hours Card) */}
+            <div className="space-y-3 font-sans">
+              <div className="flex items-center gap-2 px-0.5">
+                <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-muted">
+                  Or Reach Us Directly
+                </span>
+                <span aria-hidden="true" className="h-px flex-1 bg-ink/10" />
+              </div>
+
+              {/* Row 1: Always 2-Column Compact Action Tiles */}
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
                 <a
                   href={`https://wa.me/${getWhatsAppNumber()}?text=${encodeURIComponent(
                     siteData.whatsappLauncher.prefilledMessage
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex flex-col justify-between rounded-2xl border border-ink/10 bg-white p-3.5 shadow-[0_6px_18px_-12px_rgba(25,11,40,0.14)] hover:border-emerald/45 active:scale-[0.98] transition-all"
+                  className="group flex flex-col justify-between rounded-2xl border border-[#081B4B] bg-[#081B4B] p-3 sm:p-3.5 text-white shadow-sm hover:bg-[#0B235E] active:scale-[0.98] transition-all"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-soft text-emerald">
-                      <Phone className="h-4 w-4" />
+                    <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#25D366]/15 ring-1 ring-[#25D366]/35 text-[#25D366]">
+                      <WhatsAppLogoIcon className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
                     </span>
-                    <ArrowUpRight className="h-3.5 w-3.5 text-slate-muted group-hover:text-emerald transition-colors" />
+                    <ArrowUpRight className="h-3.5 w-3.5 text-white/70 group-hover:text-white transition-colors" />
                   </div>
-                  <div className="mt-2.5 min-w-0">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-muted">
+                  <div className="mt-3 min-w-0">
+                    <p className="text-[9.5px] font-bold uppercase tracking-wider text-white/70">
                       {siteData.leadForm.contactMetaLabels.whatsapp}
                     </p>
-                    <p className="mt-0.5 text-xs font-bold text-ink truncate">
+                    <p className="mt-0.5 text-[11.5px] sm:text-[13px] font-bold tracking-tight text-white whitespace-nowrap">
                       {siteData.brand.whatsappDisplay}
                     </p>
                   </div>
@@ -712,7 +771,7 @@ export const LeadFormSection: React.FC<LeadFormSectionProps> = ({
                   href={getCalendlyUrl()}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex flex-col justify-between rounded-2xl border border-blaze/20 bg-gradient-to-br from-white to-[#F2F5FC] p-3.5 shadow-[0_6px_18px_-12px_rgba(1,30,124,0.2)] hover:border-blaze/50 active:scale-[0.98] transition-all"
+                  className="group flex flex-col justify-between rounded-2xl border border-blaze/20 bg-gradient-to-br from-white to-[#EEF3FF] p-3 sm:p-3.5 text-ink shadow-xs hover:border-blaze/50 active:scale-[0.98] transition-all"
                 >
                   <div className="flex items-center justify-between">
                     <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-blaze text-white shadow-xs">
@@ -720,54 +779,64 @@ export const LeadFormSection: React.FC<LeadFormSectionProps> = ({
                     </span>
                     <ArrowUpRight className="h-3.5 w-3.5 text-blaze transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </div>
-                  <div className="mt-2.5 min-w-0">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-blaze">
+                  <div className="mt-3 min-w-0">
+                    <p className="text-[9.5px] font-bold uppercase tracking-wider text-blaze">
                       Book Slot
                     </p>
-                    <p className="mt-0.5 text-xs font-bold text-ink truncate">
+                    <p className="mt-0.5 text-[11.5px] sm:text-[13px] font-bold tracking-tight text-ink whitespace-nowrap">
                       30-Min Calendly
                     </p>
                   </div>
                 </a>
               </div>
 
-              {/* Row 2: Direct Email Channels Card */}
-              <div className="rounded-2xl border border-ink/10 bg-white p-3.5 shadow-[0_6px_18px_-12px_rgba(25,11,40,0.1)]">
+              {/* Row 2: Direct Email + Operating Hours Card */}
+              <div className="rounded-2xl border border-ink/10 bg-white p-3.5 sm:p-4 shadow-[0_10px_28px_-18px_rgba(8,27,75,0.12)]">
                 <div className="flex items-center gap-2">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-blaze-soft text-blaze">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-md bg-blaze-soft text-blaze">
                     <Mail className="h-3.5 w-3.5" />
                   </span>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-muted">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-ink">
                     {siteData.leadForm.contactMetaLabels.email}
                   </span>
                 </div>
-                <div className="mt-2.5 flex flex-wrap gap-2">
+
+                <div className="mt-2.5 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 sm:gap-x-3 sm:gap-y-2">
                   <a
                     href={`mailto:${siteData.brand.email}`}
-                    className="inline-flex items-center gap-1 rounded-full border border-ink/10 bg-[#FAF8FC] px-3 py-1.5 text-[11.5px] font-bold text-ink hover:border-blaze hover:text-blaze transition-colors"
+                    className="group flex sm:inline-flex items-center justify-between sm:justify-start gap-2 rounded-xl border border-blaze/15 bg-[#F4F7FF] px-3 py-2 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 text-xs font-medium text-ink hover:text-blaze transition-colors"
                   >
-                    <span>{siteData.brand.email}</span>
-                    <ArrowUpRight className="h-3 w-3 text-blaze" />
+                    <span className="min-w-0 truncate font-mono text-[11.5px] sm:text-xs">{siteData.brand.email}</span>
+                    <span className="inline-flex shrink-0 items-center gap-0.5 rounded-md bg-[#E8EFFD] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-blaze">
+                      Primary
+                      <ArrowUpRight className="h-2.5 w-2.5" />
+                    </span>
                   </a>
+
+                  <span aria-hidden="true" className="hidden sm:inline-block h-4 w-px bg-ink/15" />
+
                   <a
                     href={`mailto:${siteData.brand.secondaryEmail}`}
-                    className="inline-flex items-center gap-1 rounded-full border border-ink/10 bg-[#FAF8FC] px-3 py-1.5 text-[11.5px] font-medium text-slate-warm hover:border-blaze hover:text-blaze transition-colors"
+                    className="group flex sm:inline-flex items-center justify-between sm:justify-start gap-2 rounded-xl border border-ink/10 bg-[#FAFAFC] px-3 py-2 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 text-xs font-medium text-ink hover:text-blaze transition-colors"
                   >
-                    <span>{siteData.brand.secondaryEmail}</span>
-                    <ArrowUpRight className="h-3 w-3 text-slate-muted" />
+                    <span className="min-w-0 truncate font-mono text-[11.5px] sm:text-xs">{siteData.brand.secondaryEmail}</span>
+                    <span className="inline-flex shrink-0 items-center gap-0.5 rounded-md bg-[#F0F2F6] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-slate-muted group-hover:text-blaze">
+                      Business
+                      <ArrowUpRight className="h-2.5 w-2.5" />
+                    </span>
                   </a>
                 </div>
-              </div>
 
-              {/* Row 3: Operating Hours Bar */}
-              <div className="flex items-center justify-between gap-2 rounded-xl border border-ink/8 bg-[#FAF8FC] px-3.5 py-2.5 text-[11px]">
-                <span className="inline-flex items-center gap-1.5 font-medium text-slate-muted shrink-0">
-                  <Clock className="h-3.5 w-3.5 text-blaze" />
-                  <span>Hours</span>
-                </span>
-                <span className="font-semibold text-ink text-right">
-                  {siteData.brand.workingHours}
-                </span>
+                <div className="mt-3 flex flex-wrap items-center justify-between sm:justify-start gap-x-3 gap-y-1.5 border-t border-ink/8 pt-2.5">
+                  <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-muted shrink-0">
+                    <Clock className="h-3.5 w-3.5 text-blaze" />
+                    <span>Hours</span>
+                  </span>
+                  <span aria-hidden="true" className="hidden sm:inline-block h-3.5 w-px bg-ink/15" />
+                  <span className="text-[11.5px] sm:text-xs font-bold text-ink tabular-nums text-right sm:text-left">
+                    {siteData.brand.workingHours}
+                  </span>
+                </div>
               </div>
             </div>
           </div>

@@ -2,7 +2,7 @@ import React from 'react';
 import { siteData } from '../data/siteData';
 import { getWhatsAppNumber } from '../lib/submitLead';
 
-const WhatsAppLogoIcon: React.FC<{ className?: string }> = ({ className = 'h-5 w-5' }) => (
+export const WhatsAppLogoIcon: React.FC<{ className?: string }> = ({ className = 'h-5 w-5' }) => (
   <svg
     viewBox="0 0 24 24"
     fill="currentColor"

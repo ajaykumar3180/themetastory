@@ -314,6 +314,10 @@
 .bk-input:focus { box-shadow: 0 0 0 4px rgba(20, 60, 184, 0.1), 0 10px 22px -16px rgba(1, 30, 124, 0.5); }
 .bk-input[aria-invalid='true'] { border-color: rgba(220, 38, 38, 0.55); background: #fffafa; }
 .bk-input[aria-invalid='true']:focus { box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.09); }
+.bk-line { transition: border-color 0.25s, box-shadow 0.25s; }
+.bk-line:focus { box-shadow: 0 1px 0 0 #0a43b8; }
+.bk-line[aria-invalid='true'] { border-color: rgba(220, 38, 38, 0.75); }
+.bk-line[aria-invalid='true']:focus { box-shadow: 0 1px 0 0 #dc2626; }
 .bk-label { transition: color 0.25s; }
 .bk-field:focus-within .bk-label { color: #0a43b8; }
 
@@ -351,6 +355,7 @@
 /* iOS zooms the page when a focused field is under 16px */
 @media (max-width: 639px) {
   .bk-input,
+  .bk-line,
   .pc-num { font-size: 16px; }
 }
 
