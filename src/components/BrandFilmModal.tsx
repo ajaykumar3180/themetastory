@@ -1,12 +1,24 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Pause, Play, RotateCcw, SkipForward, Volume2, VolumeX, X } from 'lucide-react';
+import {
+  ArrowUpRight,
+  Loader2,
+  Pause,
+  Play,
+  RotateCcw,
+  SkipForward,
+  Volume2,
+  VolumeX,
+  X,
+} from 'lucide-react';
 import { siteData } from '../data/siteData';
 import { useEscapeKey } from '../hooks/useEscapeKey';
+import { isConstrainedConnection } from '../lib/videoWarmup';
 
 interface BrandFilmModalProps {
   isOpen: boolean;
   onClose: () => void;
   onBookCall: () => void;
+  onMediaReady?: () => void;
 }
 
 const VIDEO_SRC = '/videos/brand-film.mp4';
@@ -23,17 +35,42 @@ export const BrandFilmModal: React.FC<BrandFilmModalProps> = ({
   isOpen,
   onClose,
   onBookCall,
+  onMediaReady,
 }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const readyNotifiedRef = useRef(false);
+  const [allowAutoPreload, setAllowAutoPreload] = useState(false);
   const [isPlaying, setIsPlaying] = useState(true);
   const [isMuted, setIsMuted] = useState(true);
+  const [isBuffering, setIsBuffering] = useState(false);
   const [hasEnded, setHasEnded] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(38);
 
   useEscapeKey(isOpen, onClose);
 
-  // Lock page scroll while the brand film modal is open
+  // Defer full video preload until initial Hero paint settles, and skip on Save-Data / 2G
+  useEffect(() => {
+    if (isOpen) {
+      setAllowAutoPreload(true);
+      return;
+    }
+    if (isConstrainedConnection()) return;
+
+    if (typeof window.requestIdleCallback === 'function') {
+      const idleId = window.requestIdleCallback(() => setAllowAutoPreload(true), {
+        timeout: 900,
+      });
+      return () => window.cancelIdleCallback(idleId);
+    }
+
+    const timer = globalThis.setTimeout(() => {
+      setAllowAutoPreload(true);
+    }, 900);
+    return () => globalThis.clearTimeout(timer);
+  }, [isOpen]);
+
+  // Lock page scroll only while the brand film modal is open
   useEffect(() => {
     if (!isOpen) return;
     const prevOverflow = document.body.style.overflow;
@@ -43,14 +80,25 @@ export const BrandFilmModal: React.FC<BrandFilmModalProps> = ({
     };
   }, [isOpen]);
 
-  // Start muted autoplay reliably at frame 0 whenever opened
+  const notifyReady = useCallback(() => {
+    if (readyNotifiedRef.current) return;
+    readyNotifiedRef.current = true;
+    onMediaReady?.();
+  }, [onMediaReady]);
+
+  // Play instantly from preloaded buffer when opened; pause when closed
   useEffect(() => {
-    if (!isOpen) return;
     const video = videoRef.current;
     if (!video) return;
 
+    if (!isOpen) {
+      video.pause();
+      return;
+    }
+
     setHasEnded(false);
     setCurrentTime(0);
+    setIsBuffering(video.readyState < 3);
     video.currentTime = 0;
     video.muted = true;
     video.defaultMuted = true;
@@ -103,21 +151,28 @@ export const BrandFilmModal: React.FC<BrandFilmModalProps> = ({
     onBookCall();
   }, [onBookCall]);
 
-  if (!isOpen) return null;
-
   const progressPct = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
 
+  // Keep the <video preload="auto"> mounted in the DOM from initial page load so it buffers
+  // immediately and plays at 0ms latency as soon as the visitor scrolls.
   return (
     <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="brand-film-title"
-      onClick={onClose}
-      className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-6 bg-[#070D1D]/80 backdrop-blur-md animate-quick-pop"
+      role={isOpen ? 'dialog' : undefined}
+      aria-modal={isOpen ? 'true' : undefined}
+      aria-labelledby={isOpen ? 'brand-film-title' : undefined}
+      aria-hidden={!isOpen}
+      onClick={isOpen ? onClose : undefined}
+      className={`fixed inset-0 flex items-center justify-center p-3 sm:p-6 bg-[#070D1D]/80 backdrop-blur-md transition-opacity duration-200 ${
+        isOpen
+          ? 'z-[80] opacity-100 visible pointer-events-auto'
+          : '-z-10 opacity-0 invisible pointer-events-none'
+      }`}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-4xl overflow-hidden rounded-[22px] sm:rounded-[28px] border border-white/15 bg-[#0B1426] text-white shadow-[0_32px_90px_-16px_rgba(0,0,0,0.85)]"
+        className={`relative w-full max-w-4xl overflow-hidden rounded-[22px] sm:rounded-[28px] border border-white/15 bg-[#0B1426] text-white shadow-[0_32px_90px_-16px_rgba(0,0,0,0.85)] transition-transform duration-200 ${
+          isOpen ? 'scale-100 translate-y-0' : 'scale-95 translate-y-2'
+        }`}
       >
         {/* Subtle Gold & Logo-Blue Top Hairline */}
         <div
@@ -140,6 +195,7 @@ export const BrandFilmModal: React.FC<BrandFilmModalProps> = ({
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
+              tabIndex={isOpen ? 0 : -1}
               onClick={onClose}
               className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 text-[11px] font-bold text-white hover:bg-white/20 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E5B946]"
             >
@@ -149,6 +205,7 @@ export const BrandFilmModal: React.FC<BrandFilmModalProps> = ({
 
             <button
               type="button"
+              tabIndex={isOpen ? 0 : -1}
               onClick={onClose}
               aria-label="Close brand film"
               className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white/85 hover:bg-white hover:text-[#0B1426] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E5B946]"
@@ -158,22 +215,33 @@ export const BrandFilmModal: React.FC<BrandFilmModalProps> = ({
           </div>
         </div>
 
-        {/* Full-HD 16:9 Cinema Stage (zero re-encode, untouched 1920x1080 quality) */}
+        {/* Full-HD 16:9 Cinema Stage (zero re-encode, pre-buffered from page open) */}
         <div className="relative aspect-video w-full bg-black overflow-hidden group">
           <video
             ref={videoRef}
             src={VIDEO_SRC}
-            autoPlay
             muted={isMuted}
             playsInline
-            preload="auto"
+            preload={allowAutoPreload || isOpen ? 'auto' : 'metadata'}
             onClick={togglePlay}
             onLoadedMetadata={(e) => {
               const d = e.currentTarget.duration;
               if (Number.isFinite(d) && d > 0) setDuration(d);
             }}
+            onCanPlay={() => {
+              setIsBuffering(false);
+              notifyReady();
+            }}
+            onCanPlayThrough={notifyReady}
+            onWaiting={() => {
+              if (isOpen) setIsBuffering(true);
+            }}
+            onPlaying={() => {
+              setIsBuffering(false);
+              setIsPlaying(true);
+            }}
             onTimeUpdate={(e) => {
-              setCurrentTime(e.currentTarget.currentTime);
+              if (isOpen) setCurrentTime(e.currentTarget.currentTime);
             }}
             onPlay={() => {
               setIsPlaying(true);
@@ -187,10 +255,18 @@ export const BrandFilmModal: React.FC<BrandFilmModalProps> = ({
             className="h-full w-full object-contain cursor-pointer"
           />
 
+          {/* Subtle Buffering Spinner only if still loading on slow network */}
+          {isOpen && isBuffering && !hasEnded && (
+            <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-black/30">
+              <Loader2 className="h-8 w-8 animate-spin text-[#00A8F3]" />
+            </div>
+          )}
+
           {/* Prominent Sound Toggle Pill when Muted */}
           {isMuted && !hasEnded && (
             <button
               type="button"
+              tabIndex={isOpen ? 0 : -1}
               onClick={toggleMute}
               className="absolute right-3 top-3 sm:right-4 sm:top-4 z-20 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-[#0B1426]/80 backdrop-blur-md px-3 py-1.5 text-[11px] font-bold text-white shadow-lg hover:bg-blaze transition-colors"
             >
@@ -200,9 +276,10 @@ export const BrandFilmModal: React.FC<BrandFilmModalProps> = ({
           )}
 
           {/* Center Play / Replay Overlay when Paused or Ended */}
-          {(!isPlaying || hasEnded) && (
+          {(!isPlaying || hasEnded) && !isBuffering && (
             <button
               type="button"
+              tabIndex={isOpen ? 0 : -1}
               onClick={hasEnded ? handleReplay : togglePlay}
               aria-label={hasEnded ? 'Replay brand film' : 'Play brand film'}
               className="absolute inset-0 m-auto z-20 flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full border border-white/30 bg-[#0B1426]/80 text-white shadow-2xl backdrop-blur-md hover:scale-105 hover:bg-blaze transition-all"
@@ -223,7 +300,7 @@ export const BrandFilmModal: React.FC<BrandFilmModalProps> = ({
               aria-valuemin={0}
               aria-valuemax={Math.round(duration)}
               aria-valuenow={Math.round(currentTime)}
-              tabIndex={0}
+              tabIndex={isOpen ? 0 : -1}
               onClick={(e) => {
                 const video = videoRef.current;
                 if (!video || !duration) return;
@@ -244,6 +321,7 @@ export const BrandFilmModal: React.FC<BrandFilmModalProps> = ({
               <div className="flex items-center gap-2">
                 <button
                   type="button"
+                  tabIndex={isOpen ? 0 : -1}
                   onClick={togglePlay}
                   aria-label={isPlaying ? 'Pause video' : 'Play video'}
                   className="inline-flex h-7 items-center gap-1 rounded-full bg-white/15 px-2.5 text-white hover:bg-white/25 transition-colors"
@@ -254,6 +332,7 @@ export const BrandFilmModal: React.FC<BrandFilmModalProps> = ({
 
                 <button
                   type="button"
+                  tabIndex={isOpen ? 0 : -1}
                   onClick={toggleMute}
                   aria-label={isMuted ? 'Unmute video' : 'Mute video'}
                   className="inline-flex h-7 items-center gap-1 rounded-full bg-white/15 px-2.5 text-white hover:bg-white/25 transition-colors"
@@ -284,6 +363,7 @@ export const BrandFilmModal: React.FC<BrandFilmModalProps> = ({
           <div className="flex items-center justify-center sm:justify-end gap-2.5 shrink-0">
             <button
               type="button"
+              tabIndex={isOpen ? 0 : -1}
               onClick={onClose}
               className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-ink/15 bg-canvas px-4 py-2 text-xs font-bold text-ink/80 hover:border-blaze hover:text-blaze transition-colors"
             >
@@ -292,6 +372,7 @@ export const BrandFilmModal: React.FC<BrandFilmModalProps> = ({
 
             <button
               type="button"
+              tabIndex={isOpen ? 0 : -1}
               onClick={handleBookClick}
               className="fx-btn inline-flex min-h-[44px] items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-blaze to-[#0077ED] pl-5 pr-2 py-1.5 text-xs sm:text-sm font-bold text-white shadow-blaze hover:opacity-95 active:translate-y-[1px] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E5B946]"
             >

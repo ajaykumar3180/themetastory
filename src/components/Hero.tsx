@@ -5,7 +5,7 @@ import { LiveGrowthCommandCard } from './LiveGrowthCommandCard';
 import { HeadlineTicker } from './ProofStrip';
 import { GrowthStory } from './GrowthStory';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
-import { useAnimatedMetricText } from '../hooks/useScrollReveal';
+import { useAnimatedMetricRef } from '../hooks/useScrollReveal';
 import './Hero.css';
 
 const at = (delay: number, duration?: number) =>
@@ -57,11 +57,11 @@ const InkLine: React.FC<{ text: string }> = ({ text }) => (
 
 const HeroStat: React.FC<{ value: string; delay: number }> = ({ value, delay }) => {
   const still = usePrefersReducedMotion();
-  const shown = useAnimatedMetricText(value, still, 750, delay);
+  const ref = useAnimatedMetricRef<HTMLSpanElement>(value, still, 750, delay);
   return (
     <>
       <span className="sr-only">{value}</span>
-      <span aria-hidden="true">{shown}</span>
+      <span ref={ref} aria-hidden="true">{value}</span>
     </>
   );
 };
@@ -163,6 +163,8 @@ export const Hero: React.FC<HeroProps> = ({ onBookCall, onScrollToPnl }) => {
               <img
                 src="/images/hero-founder-cutout.png"
                 alt="The Meta Story Growth Strategist"
+                width={326}
+                height={480}
                 decoding="async"
                 fetchPriority="high"
                 className="relative z-10 h-28 lg:h-36 w-auto object-contain drop-shadow-[0_12px_20px_rgba(25,11,40,0.22)]"
@@ -178,6 +180,9 @@ export const Hero: React.FC<HeroProps> = ({ onBookCall, onScrollToPnl }) => {
             <img
               src={topRightSticker.avatar}
               alt={topRightSticker.handle}
+              width={36}
+              height={36}
+              decoding="async"
               className="h-9 w-9 rounded-xl object-cover"
             />
             <div className="text-left">
@@ -217,6 +222,9 @@ export const Hero: React.FC<HeroProps> = ({ onBookCall, onScrollToPnl }) => {
             <img
               src={bottomLeftSticker.avatar}
               alt={bottomLeftSticker.handle}
+              width={36}
+              height={36}
+              decoding="async"
               className="h-9 w-9 rounded-xl object-cover"
             />
             <div className="text-left">
@@ -313,6 +321,9 @@ export const Hero: React.FC<HeroProps> = ({ onBookCall, onScrollToPnl }) => {
                     key={brand.id}
                     src={brand.imageUrl}
                     alt={brand.name}
+                    width={36}
+                    height={36}
+                    decoding="async"
                     style={at(2420 + i * 80)}
                     className="hx-avatar h-7 w-7 sm:h-9 sm:w-9 rounded-full border-2 border-white object-cover shadow-sm"
                   />

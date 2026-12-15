@@ -10,7 +10,7 @@ import { siteData, WeeklyReportTab } from '../data/siteData';
 import { useOnScreen } from '../hooks/useOnScreen';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import {
-  useAnimatedMetricText,
+  useAnimatedMetricRef,
   useContainerZoomReveal,
   useDirectionalSplit,
   useSlidingPillIndicator,
@@ -21,8 +21,8 @@ const AnimatedLedgerMetric: React.FC<{
   value: string;
   reducedMotion: boolean;
 }> = ({ value, reducedMotion }) => {
-  const display = useAnimatedMetricText(value, reducedMotion, 480);
-  return <>{display}</>;
+  const ref = useAnimatedMetricRef<HTMLSpanElement>(value, reducedMotion, 480);
+  return <span ref={ref}>{value}</span>;
 };
 
 const RIBBON_META: Array<{

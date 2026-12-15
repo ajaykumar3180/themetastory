@@ -6,6 +6,7 @@ import { BrandFilmModal } from './components/BrandFilmModal';
 import { useLenisScroll } from './hooks/useLenisScroll';
 import { usePrefersReducedMotion } from './hooks/usePrefersReducedMotion';
 import { siteData } from './data/siteData';
+import { startBackgroundVideoWarmup } from './lib/videoWarmup';
 
 const BrandPortfolio = lazy(() =>
   import('./components/BrandPortfolio').then((m) => ({ default: m.BrandPortfolio }))
@@ -47,6 +48,7 @@ export function App() {
     seq: number;
   } | null>(null);
   const [showBrandFilm, setShowBrandFilm] = useState(false);
+  const [mountAssistant, setMountAssistant] = useState(false);
   const brandFilmHandledRef = useRef(false);
   const progressBarRef = useRef<HTMLDivElement>(null);
   const reducedMotion = usePrefersReducedMotion();
@@ -54,6 +56,12 @@ export function App() {
 
   const markBrandFilmSeen = useCallback(() => {
     brandFilmHandledRef.current = true;
+  }, []);
+
+  // Defer floating AI assistant hydration slightly so initial Hero FCP/LCP stay unblocked
+  useEffect(() => {
+    const timer = window.setTimeout(() => setMountAssistant(true), 650);
+    return () => window.clearTimeout(timer);
   }, []);
 
   // Pop open the brand film once per page load (including on refresh) when the visitor starts scrolling
@@ -68,7 +76,13 @@ export function App() {
     };
 
     window.addEventListener('scroll', handleFirstScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleFirstScroll);
+    const warmupFallback = window.setTimeout(() => {
+      startBackgroundVideoWarmup();
+    }, 1400);
+    return () => {
+      window.removeEventListener('scroll', handleFirstScroll);
+      window.clearTimeout(warmupFallback);
+    };
   }, [markBrandFilmSeen]);
 
   // Zero-overhead passive scroll hairline synced via rAF without GSAP overhead
@@ -181,17 +195,20 @@ export function App() {
 
       <Suspense fallback={null}>
         <Footer onNavigate={handleNavigate} />
-        <GrowthAIAgent
-          onNavigate={handleNavigate}
-          onSelectPackage={handleSelectPackage}
-          externalPrompt={faqPromptRequest}
-        />
+        {mountAssistant && (
+          <GrowthAIAgent
+            onNavigate={handleNavigate}
+            onSelectPackage={handleSelectPackage}
+            externalPrompt={faqPromptRequest}
+          />
+        )}
       </Suspense>
 
       <BrandFilmModal
         isOpen={showBrandFilm}
         onClose={handleCloseBrandFilm}
         onBookCall={handleBookFromFilm}
+        onMediaReady={startBackgroundVideoWarmup}
       />
     </div>
   );

@@ -4,6 +4,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Heart,
+  Loader2,
   MoveHorizontal,
   Pause,
   Play,
@@ -22,7 +23,6 @@ import {
 import {
   flipZoomFromOrigin,
   flipZoomToOrigin,
-  runWithViewTransition,
 } from '../lib/viewTransitions';
 
 function wrapContinuousOffset(index: number, pos: number, total: number): number {
@@ -41,9 +41,11 @@ export const ReelShowcase: React.FC = () => {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const [isDraggingUI, setIsDraggingUI] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const [isSectionVisible, setIsSectionVisible] = useState(false);
   const [activeReel, setActiveReel] = useState<ReelPortfolioItem | null>(null);
   const [isPlaying, setIsPlaying] = useState(true);
   const [isMuted, setIsMuted] = useState(false);
+  const [isBuffering, setIsBuffering] = useState(false);
   const [videoProgress, setVideoProgress] = useState(0);
 
   // Continuous physics state (no React re-render per animation frame)
@@ -70,16 +72,31 @@ export const ReelShowcase: React.FC = () => {
   useDirectionalSplit(sectionRef, reducedMotion, 24);
   useContainerZoomReveal(sectionRef, reducedMotion);
 
-  // Subtle ambient horizontal center-focus advance when idle (pauses on hover, drag, or open player)
+  // Pause 60fps carousel physics & timers whenever ReelShowcase is offscreen
   useEffect(() => {
-    if (reducedMotion || activeReel || hoveredIdx !== null || isDraggingUI) return;
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setIsSectionVisible(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => setIsSectionVisible(entry.isIntersecting),
+      { rootMargin: '250px 0px', threshold: 0.01 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // Subtle ambient horizontal center-focus advance when idle (pauses on hover, drag, offscreen, or open player)
+  useEffect(() => {
+    if (reducedMotion || activeReel || hoveredIdx !== null || isDraggingUI || !isSectionVisible) return;
     const interval = window.setInterval(() => {
       if (isPointerDownRef.current) return;
       velocityRef.current = 0;
       targetPosRef.current = Math.round(targetPosRef.current) + 1;
     }, 5200);
     return () => window.clearInterval(interval);
-  }, [reducedMotion, activeReel, hoveredIdx, isDraggingUI]);
+  }, [reducedMotion, activeReel, hoveredIdx, isDraggingUI, isSectionVisible]);
 
   useEffect(() => {
     const checkWidth = () => {
@@ -136,6 +153,9 @@ export const ReelShowcase: React.FC = () => {
       }
     };
 
+    applyArcTransforms(currentPosRef.current);
+    if (!isSectionVisible) return;
+
     const tick = () => {
       if (reducedMotion) {
         currentPosRef.current = targetPosRef.current;
@@ -165,7 +185,7 @@ export const ReelShowcase: React.FC = () => {
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [total, reducedMotion]);
+  }, [total, reducedMotion, isSectionVisible]);
 
   // Smooth trackpad / horizontal wheel scrolling on the arc stage
   useEffect(() => {
@@ -256,10 +276,11 @@ export const ReelShowcase: React.FC = () => {
       isClosingRef.current = false;
       setIsPlaying(true);
       setIsMuted(false);
+      setIsBuffering(false);
       setVideoProgress(0);
-      runWithViewTransition(() => setActiveReel(reel), reducedMotion);
+      setActiveReel(reel);
     },
-    [reducedMotion]
+    []
   );
 
   const handleCloseReel = useCallback(() => {
@@ -294,6 +315,7 @@ export const ReelShowcase: React.FC = () => {
 
     vid.currentTime = 0;
     vid.muted = isMuted;
+    setIsBuffering(vid.readyState < 3);
     const playPromise = vid.play();
     if (playPromise && typeof playPromise.catch === 'function') {
       playPromise.catch(() => {
@@ -331,7 +353,8 @@ export const ReelShowcase: React.FC = () => {
     rotateToOffsetDelta(direction);
     setVideoProgress(0);
     setIsPlaying(true);
-    runWithViewTransition(() => setActiveReel(reels[nextIdx]), reducedMotion);
+    setIsBuffering(false);
+    setActiveReel(reels[nextIdx]);
   };
 
   const activeCenterReel = reels[centerIdx];
@@ -383,7 +406,9 @@ export const ReelShowcase: React.FC = () => {
         {reels.map((reel, idx) => {
           const isCenter = idx === centerIdx;
           const isHovered = idx === hoveredIdx;
-          const shouldAutoPlayPreview = (isCenter || isHovered) && Boolean(reel.videoUrl) && !isDraggingUI;
+          const distFromCenter = Math.abs(wrapContinuousOffset(idx, centerIdx, total));
+          const shouldMountPreview = Boolean(reel.videoUrl) && (distFromCenter <= 1 || isHovered);
+          const shouldAutoPlayPreview = isSectionVisible && (isCenter || isHovered) && Boolean(reel.videoUrl) && !isDraggingUI;
 
           return (
             <div
@@ -429,25 +454,30 @@ export const ReelShowcase: React.FC = () => {
               <img
                 src={reel.imageUrl}
                 alt={`${reel.brand} ${reel.title}`}
+                width={204}
+                height={345}
                 draggable={false}
                 loading="lazy"
+                decoding="async"
                 className="h-full w-full object-cover pointer-events-none"
               />
 
-              {/* Live Autoplaying Muted Video on Centered Active or Hovered Card */}
-              {shouldAutoPlayPreview && (
+              {/* Keep center & neighbor previews mounted so buffers stay warm while dragging */}
+              {shouldMountPreview && (
                 <video
                   ref={(el) => {
                     if (!el || reducedMotion) return;
                     el.muted = true;
                     el.defaultMuted = true;
-                    if (el.paused) {
-                      el.play().catch(() => {});
+                    if (shouldAutoPlayPreview) {
+                      if (el.paused) el.play().catch(() => {});
+                    } else if (!el.paused) {
+                      el.pause();
                     }
                   }}
                   src={reel.videoUrl}
                   poster={reel.imageUrl}
-                  autoPlay={!reducedMotion}
+                  autoPlay={shouldAutoPlayPreview && !reducedMotion}
                   loop
                   muted
                   playsInline
@@ -609,10 +639,18 @@ export const ReelShowcase: React.FC = () => {
                       ref={modalVideoRef}
                       src={activeReel.videoUrl}
                       poster={activeReel.imageUrl}
+                      autoPlay
+                      preload="auto"
                       playsInline
                       loop
                       muted={isMuted}
                       onClick={togglePlayPause}
+                      onCanPlay={() => setIsBuffering(false)}
+                      onWaiting={() => setIsBuffering(true)}
+                      onPlaying={() => {
+                        setIsBuffering(false);
+                        setIsPlaying(true);
+                      }}
                       onTimeUpdate={(e) => {
                         const v = e.currentTarget;
                         if (v.duration > 0) {
@@ -621,6 +659,12 @@ export const ReelShowcase: React.FC = () => {
                       }}
                       className="h-full w-full object-cover cursor-pointer"
                     />
+
+                    {isBuffering && (
+                      <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-ink/35">
+                        <Loader2 className="h-8 w-8 animate-spin text-white" />
+                      </div>
+                    )}
 
                     <div className="pointer-events-none absolute inset-x-3 top-3 flex items-center justify-between">
                       <span className="inline-flex items-center gap-1.5 rounded-full bg-white/90 backdrop-blur-sm px-2.5 py-1 text-[10px] font-bold text-ink shadow-sm">

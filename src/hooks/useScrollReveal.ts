@@ -329,6 +329,87 @@ export function useScrollActiveSection(sectionIds: readonly string[]): string {
   return activeId;
 }
 
+/** Shared tween runner for numeric tokens inside formatted metric strings (e.g. "+18.0%", "₹1,450", "3.45×"). */
+function startMetricTween(
+  targetText: string,
+  reducedMotion: boolean,
+  duration: number,
+  delayMs: number,
+  onUpdate: (text: string) => void
+): () => void {
+  let rafId = 0;
+  let delayId = 0;
+  let lastEmitted = '';
+
+  const emit = (next: string) => {
+    if (next === lastEmitted) return;
+    lastEmitted = next;
+    onUpdate(next);
+  };
+
+  if (reducedMotion || typeof window === 'undefined') {
+    emit(targetText);
+    return () => {};
+  }
+
+  const match = targetText.match(/^([^\d-]*-?)([\d,]+(?:\.\d+)?)(.*)$/);
+  if (!match) {
+    emit(targetText);
+    return () => {};
+  }
+
+  const [, prefix, numStr, suffix] = match;
+  const targetVal = Number(numStr.replace(/,/g, ''));
+  if (!Number.isFinite(targetVal)) {
+    emit(targetText);
+    return () => {};
+  }
+
+  const decimals = numStr.includes('.') ? numStr.split('.')[1].length : 0;
+  const useCommas = numStr.includes(',');
+
+  const runTween = () => {
+    const startTime = performance.now();
+
+    const step = (now: number) => {
+      const p = Math.min(1, (now - startTime) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      const current = targetVal * eased;
+
+      const fixed =
+        decimals > 0 ? current.toFixed(decimals) : String(Math.round(current));
+
+      let formatted = fixed;
+      if (useCommas) {
+        const [intPart, decPart] = fixed.split('.');
+        const intFormatted = Number(intPart).toLocaleString('en-IN');
+        formatted = decPart !== undefined ? `${intFormatted}.${decPart}` : intFormatted;
+      }
+
+      if (p < 1) {
+        emit(`${prefix}${formatted}${suffix}`);
+        rafId = requestAnimationFrame(step);
+      } else {
+        emit(targetText);
+      }
+    };
+
+    rafId = requestAnimationFrame(step);
+  };
+
+  if (delayMs > 0) {
+    emit(`${prefix}${decimals > 0 ? (0).toFixed(decimals) : '0'}${suffix}`);
+    delayId = window.setTimeout(runTween, delayMs);
+  } else {
+    runTween();
+  }
+
+  return () => {
+    if (delayId) window.clearTimeout(delayId);
+    if (rafId) cancelAnimationFrame(rafId);
+  };
+}
+
 /** Smoothly counts numeric tokens inside formatted metric strings (e.g. "+18.0%", "₹1,450", "3.45×"). */
 export function useAnimatedMetricText(
   targetText: string,
@@ -337,77 +418,30 @@ export function useAnimatedMetricText(
   delayMs = 0
 ): string {
   const [display, setDisplay] = useState(targetText);
-  const rafRef = useRef<number>(0);
-  const delayRef = useRef<number>(0);
 
   useEffect(() => {
-    if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    if (delayRef.current) window.clearTimeout(delayRef.current);
-
-    if (reducedMotion || typeof window === 'undefined') {
-      setDisplay(targetText);
-      return;
-    }
-
-    const match = targetText.match(/^([^\d-]*-?)([\d,]+(?:\.\d+)?)(.*)$/);
-    if (!match) {
-      setDisplay(targetText);
-      return;
-    }
-
-    const [, prefix, numStr, suffix] = match;
-    const targetVal = Number(numStr.replace(/,/g, ''));
-    if (!Number.isFinite(targetVal)) {
-      setDisplay(targetText);
-      return;
-    }
-
-    const decimals = numStr.includes('.') ? numStr.split('.')[1].length : 0;
-    const useCommas = numStr.includes(',');
-
-    const runTween = () => {
-      const startTime = performance.now();
-
-      const step = (now: number) => {
-        const p = Math.min(1, (now - startTime) / duration);
-        const eased = 1 - Math.pow(1 - p, 3);
-        const current = targetVal * eased;
-
-        const fixed =
-          decimals > 0 ? current.toFixed(decimals) : String(Math.round(current));
-
-        let formatted = fixed;
-        if (useCommas) {
-          const [intPart, decPart] = fixed.split('.');
-          const intFormatted = Number(intPart).toLocaleString('en-IN');
-          formatted = decPart !== undefined ? `${intFormatted}.${decPart}` : intFormatted;
-        }
-
-        setDisplay(`${prefix}${formatted}${suffix}`);
-        if (p < 1) {
-          rafRef.current = requestAnimationFrame(step);
-        } else {
-          setDisplay(targetText);
-        }
-      };
-
-      rafRef.current = requestAnimationFrame(step);
-    };
-
-    if (delayMs > 0) {
-      setDisplay(`${prefix}${decimals > 0 ? (0).toFixed(decimals) : '0'}${suffix}`);
-      delayRef.current = window.setTimeout(runTween, delayMs);
-    } else {
-      runTween();
-    }
-
-    return () => {
-      if (delayRef.current) window.clearTimeout(delayRef.current);
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    };
+    return startMetricTween(targetText, reducedMotion, duration, delayMs, setDisplay);
   }, [targetText, reducedMotion, duration, delayMs]);
 
   return display;
+}
+
+/** Direct DOM-ref metric counter: animates formatted numbers at 60fps with zero React re-renders. */
+export function useAnimatedMetricRef<T extends HTMLElement = HTMLSpanElement>(
+  targetText: string,
+  reducedMotion: boolean,
+  duration = 560,
+  delayMs = 0
+): RefObject<T> {
+  const ref = useRef<T>(null);
+
+  useLayoutEffect(() => {
+    return startMetricTween(targetText, reducedMotion, duration, delayMs, (next) => {
+      if (ref.current) ref.current.textContent = next;
+    });
+  }, [targetText, reducedMotion, duration, delayMs]);
+
+  return ref;
 }
 
 /** Smoothly animates a reactive numeric value (for interactive sliders & viewport reveal). */

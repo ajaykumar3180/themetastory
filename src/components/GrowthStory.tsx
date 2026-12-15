@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { siteData } from '../data/siteData';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
-import { useAnimatedMetricText } from '../hooks/useScrollReveal';
+import { useAnimatedMetricRef } from '../hooks/useScrollReveal';
 import { ParticleField } from './ParticleField';
 import './GrowthStory.css';
 
@@ -78,9 +78,10 @@ const beat = (ms: number) => ({ '--d': `${ms}ms` } as React.CSSProperties);
 
 const d = (ms: number) => ({ '--d': `${Math.round(ms * 0.3)}ms` } as React.CSSProperties);
 
-const Count: React.FC<{ value: string; delay?: number; still: boolean }> = ({ value, delay = 500, still }) => (
-  <>{useAnimatedMetricText(value, still, 600, Math.round(delay * 0.3))}</>
-);
+const Count: React.FC<{ value: string; delay?: number; still: boolean }> = ({ value, delay = 500, still }) => {
+  const ref = useAnimatedMetricRef<HTMLSpanElement>(value, still, 600, Math.round(delay * 0.3));
+  return <span ref={ref}>{value}</span>;
+};
 
 const Caption: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <span className="block text-[8px] font-bold uppercase tracking-[0.14em] text-slate-warm">{children}</span>

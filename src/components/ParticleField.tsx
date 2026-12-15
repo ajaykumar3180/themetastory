@@ -55,21 +55,42 @@ export const ParticleField: React.FC<{ chapter: number; running: boolean }> = ({
         pt.y += (y - pt.y) * k;
       });
       ctx.lineWidth = 0.5;
+      const maxDistSq = 38 * 38;
       for (let i = 0; i < N; i++) {
+        const pi = p[i];
         for (let j = i + 1; j < N; j++) {
-          const dist = Math.hypot(p[i].x - p[j].x, p[i].y - p[j].y);
-          if (dist > 38) continue;
+          const dx = pi.x - p[j].x;
+          const dy = pi.y - p[j].y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 > maxDistSq) continue;
+          const dist = Math.sqrt(d2);
           ctx.strokeStyle = `rgba(1,30,124,${0.22 * (1 - dist / 38)})`;
           ctx.beginPath();
-          ctx.moveTo(p[i].x, p[i].y);
+          ctx.moveTo(pi.x, pi.y);
           ctx.lineTo(p[j].x, p[j].y);
           ctx.stroke();
         }
-        ctx.fillStyle = i % 7 ? 'rgba(1,30,124,0.4)' : 'rgba(229,185,70,0.95)';
-        ctx.beginPath();
-        ctx.arc(p[i].x, p[i].y, i % 7 ? 1.1 : 1.8, 0, Math.PI * 2);
-        ctx.fill();
       }
+
+      // Batch dots into 2 path fills (blue + gold) instead of 70 draw calls per frame
+      ctx.fillStyle = 'rgba(1,30,124,0.4)';
+      ctx.beginPath();
+      for (let i = 0; i < N; i++) {
+        if (i % 7 === 0) continue;
+        const { x, y } = p[i];
+        ctx.moveTo(x + 1.1, y);
+        ctx.arc(x, y, 1.1, 0, Math.PI * 2);
+      }
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(229,185,70,0.95)';
+      ctx.beginPath();
+      for (let i = 0; i < N; i += 7) {
+        const { x, y } = p[i];
+        ctx.moveTo(x + 1.8, y);
+        ctx.arc(x, y, 1.8, 0, Math.PI * 2);
+      }
+      ctx.fill();
     };
 
     if (!running) {

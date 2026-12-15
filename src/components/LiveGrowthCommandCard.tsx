@@ -3,9 +3,19 @@ import { CheckCircle2, TrendingUp } from 'lucide-react';
 import { siteData } from '../data/siteData';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import {
-  useAnimatedMetricText,
+  useAnimatedMetricRef,
   useSlidingPillIndicator,
 } from '../hooks/useScrollReveal';
+
+const AnimatedMetric: React.FC<{
+  value: string;
+  reducedMotion: boolean;
+  duration: number;
+  delayMs?: number;
+}> = ({ value, reducedMotion, duration, delayMs = 0 }) => {
+  const ref = useAnimatedMetricRef<HTMLSpanElement>(value, reducedMotion, duration, delayMs);
+  return <span ref={ref}>{value}</span>;
+};
 
 function buildSmoothAreaPaths(values: readonly number[], width = 200, height = 56) {
   const pts = values.map((val, idx) => ({
@@ -31,6 +41,8 @@ export const LiveGrowthCommandCard: React.FC = React.memo(() => {
   const stages = siteData.telemetryCard.stages;
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [isOnScreen, setIsOnScreen] = useState(true);
+  const cardRootRef = useRef<HTMLDivElement>(null);
   const metricRef = useRef<HTMLDivElement>(null);
   const tablistRef = useRef<HTMLDivElement>(null);
   const pillRef = useRef<HTMLSpanElement>(null);
@@ -51,35 +63,25 @@ export const LiveGrowthCommandCard: React.FC = React.memo(() => {
   const numDur = initialMountRef.current ? 920 : 560;
   const activeStage = stages[activeIndex];
   const isElectricBlueAccent = activeStage.accent === 'emerald';
-  const animatedHeadline = useAnimatedMetricText(activeStage.metricValue, reducedMotion, numDur, numDelay);
-  const animatedDelta = useAnimatedMetricText(activeStage.metricDelta, reducedMotion, numDur - 60, numDelay);
-  const animatedSub0 = useAnimatedMetricText(
-    activeStage.subMetrics[0]?.value ?? '',
-    reducedMotion,
-    numDur - 60,
-    numDelay
-  );
-  const animatedSub1 = useAnimatedMetricText(
-    activeStage.subMetrics[1]?.value ?? '',
-    reducedMotion,
-    numDur,
-    numDelay
-  );
-  const animatedSub2 = useAnimatedMetricText(
-    activeStage.subMetrics[2]?.value ?? '',
-    reducedMotion,
-    numDur + 80,
-    numDelay
-  );
-  const animatedSubValues = [animatedSub0, animatedSub1, animatedSub2];
 
   useEffect(() => {
-    if (isPaused || reducedMotion) return;
+    const el = cardRootRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(
+      ([entry]) => setIsOnScreen(entry.isIntersecting),
+      { threshold: 0.05 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (isPaused || reducedMotion || !isOnScreen) return;
     const interval = window.setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % stages.length);
     }, 3600);
     return () => window.clearInterval(interval);
-  }, [isPaused, reducedMotion, stages.length]);
+  }, [isPaused, reducedMotion, isOnScreen, stages.length]);
 
   useEffect(() => {
     if (reducedMotion || !metricRef.current) return;
@@ -102,6 +104,7 @@ export const LiveGrowthCommandCard: React.FC = React.memo(() => {
 
   return (
     <div
+      ref={cardRootRef}
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       className="editorial-card rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 bg-white shadow-editorial-lg border border-blaze/15"
@@ -203,7 +206,12 @@ export const LiveGrowthCommandCard: React.FC = React.memo(() => {
 
             <div className="mt-2 sm:mt-2.5 flex items-center gap-2 flex-nowrap min-h-[34px] sm:min-h-[38px]">
               <span className="font-display text-[1.85rem] sm:text-[1.95rem] font-black tracking-tight text-ink tabular-nums whitespace-nowrap leading-none">
-                {animatedHeadline}
+                <AnimatedMetric
+                  value={activeStage.metricValue}
+                  reducedMotion={reducedMotion}
+                  duration={numDur}
+                  delayMs={numDelay}
+                />
               </span>
               <span
                 className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded-full px-2 sm:px-2.5 py-0.5 text-[10px] sm:text-[10.5px] font-bold text-white shadow-sm ${
@@ -211,7 +219,12 @@ export const LiveGrowthCommandCard: React.FC = React.memo(() => {
                 }`}
               >
                 <TrendingUp className="h-3 w-3 shrink-0" />
-                {animatedDelta}
+                <AnimatedMetric
+                  value={activeStage.metricDelta}
+                  reducedMotion={reducedMotion}
+                  duration={numDur - 60}
+                  delayMs={numDelay}
+                />
               </span>
             </div>
             <p className="mt-1 text-[11px] font-semibold sm:font-medium text-ink/70 sm:text-slate-warm truncate">
@@ -273,7 +286,12 @@ export const LiveGrowthCommandCard: React.FC = React.memo(() => {
                 {sub.label}
               </p>
               <p className="mt-0.5 font-mono text-[11.5px] sm:text-sm font-bold text-ink tabular-nums whitespace-nowrap">
-                {animatedSubValues[sIdx] ?? sub.value}
+                <AnimatedMetric
+                  value={sub.value}
+                  reducedMotion={reducedMotion}
+                  duration={numDur + (sIdx === 0 ? -60 : sIdx === 2 ? 80 : 0)}
+                  delayMs={numDelay}
+                />
               </p>
             </div>
           ))}

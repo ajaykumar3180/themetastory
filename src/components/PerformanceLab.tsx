@@ -2,15 +2,16 @@ import React, { useEffect, useRef } from 'react';
 import { siteData } from '../data/siteData';
 import { useOnScreen } from '../hooks/useOnScreen';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
-import { useAnimatedMetricText } from '../hooks/useScrollReveal';
+import { useAnimatedMetricRef } from '../hooks/useScrollReveal';
 import './ServicesShowcase.css';
 
 const creative = siteData.reelPortfolio.items.find((r) => r.id === 'vastrika-lookbook-film');
 const hookRate = siteData.telemetryCard.stages[1].metricValue;
 
-const HookRate: React.FC<{ still: boolean }> = ({ still }) => (
-  <>{useAnimatedMetricText(hookRate, still, 1000, 1250)}</>
-);
+const HookRate: React.FC<{ still: boolean }> = ({ still }) => {
+  const ref = useAnimatedMetricRef<HTMLSpanElement>(hookRate, still, 1000, 1250);
+  return <span ref={ref}>{hookRate}</span>;
+};
 
 /** The creative on the left, how it is measured on the right. */
 export const PerformanceLab: React.FC = () => {

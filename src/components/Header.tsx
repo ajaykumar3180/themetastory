@@ -108,6 +108,10 @@ export const Header: React.FC<HeaderProps> = ({ onBookCall, onNavigate }) => {
             <img
               src={siteData.brand.logoUrl}
               alt={siteData.brand.logoAlt}
+              width={1824}
+              height={330}
+              decoding="async"
+              fetchPriority="high"
               className="h-9 w-auto object-contain transition-transform duration-300 group-hover:scale-[1.03]"
             />
           </a>
@@ -158,6 +162,10 @@ export const Header: React.FC<HeaderProps> = ({ onBookCall, onNavigate }) => {
             <img
               src={siteData.brand.logoUrl}
               alt={siteData.brand.logoAlt}
+              width={1824}
+              height={330}
+              decoding="async"
+              fetchPriority="high"
               className="h-7 w-auto object-contain"
             />
           </a>

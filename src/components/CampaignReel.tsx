@@ -3,14 +3,14 @@ import { Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import { siteData } from '../data/siteData';
 import { useOnScreen } from '../hooks/useOnScreen';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
-import { useAnimatedMetricText } from '../hooks/useScrollReveal';
+import { useAnimatedMetricRef } from '../hooks/useScrollReveal';
+import { CAMPAIGN_FILM_URL } from '../lib/videoWarmup';
 import './ServicesShowcase.css';
 
 const reels = siteData.reelPortfolio.items;
 const film = reels.find((r) => r.id === 'shellom-sacred-craft') ?? reels[0];
 /* Same film as siteData's 480p link, in the 720p rendition: this is the large player. */
-const FILM_URL =
-  'https://cdn.shopify.com/videos/c/vp/2ea7bf0f5b3641fbb17da72eb97a0844/2ea7bf0f5b3641fbb17da72eb97a0844.HD-720p-1.6Mbps-85699323.mp4';
+const FILM_URL = CAMPAIGN_FILM_URL;
 const BLENDED_ROAS = '3.8×';
 
 const FRAMES = [...reels, ...reels];
@@ -18,9 +18,10 @@ const STEP = 360 / FRAMES.length;
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
-const RoasValue: React.FC<{ value: string; still: boolean }> = ({ value, still }) => (
-  <>{useAnimatedMetricText(value, still, 900, 2300)}</>
-);
+const RoasValue: React.FC<{ value: string; still: boolean }> = ({ value, still }) => {
+  const ref = useAnimatedMetricRef<HTMLSpanElement>(value, still, 900, 2300);
+  return <span ref={ref}>{value}</span>;
+};
 
 export const CampaignReel: React.FC = () => {
   const reducedMotion = usePrefersReducedMotion();
@@ -118,11 +119,11 @@ export const CampaignReel: React.FC = () => {
             <img src={film.imageUrl} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
             <video
               ref={videoRef}
-              src={entered ? FILM_URL : undefined}
+              src={FILM_URL}
               loop
               muted
               playsInline
-              preload="metadata"
+              preload="auto"
               onClick={togglePlay}
               onPlaying={() => setStarted(true)}
               onPlay={() => setPlaying(true)}

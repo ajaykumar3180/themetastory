@@ -10,6 +10,9 @@ export default defineConfig({
   build: {
     target: 'es2020',
     cssMinify: true,
+    cssCodeSplit: true,
+    assetsInlineLimit: 4096,
+    reportCompressedSize: false,
     rollupOptions: {
       output: {
         manualChunks: {
